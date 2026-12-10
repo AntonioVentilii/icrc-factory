@@ -19,6 +19,14 @@ jobs:
       contents: write
 
     steps:
+      - name: Create GitHub App Token
+        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        continue-on-error: true
+        id: app-token
+        with:
+          client-id: ${{ vars.RELEASE_BOT_APP_ID }}
+          private-key: ${{ secrets.RELEASE_BOT_PRIVATE_KEY }}
+
       - name: Check if commits can be added
         id: check_can_add_commit
         run: |
@@ -57,7 +65,7 @@ jobs:
           fi
 
       - name: Commit format
-        if: steps.check_changes.outputs.changes_detected == 'true'
+        if: steps.check_can_add_commit.outputs.can_add_commit == 'true' && steps.check_changes.outputs.changes_detected == 'true'
         uses: ./.github/actions/add-and-commit
         with:
           message: '🤖 Apply formatting changes'
