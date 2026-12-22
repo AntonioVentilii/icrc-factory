@@ -20,8 +20,9 @@ SOURCES="src/icrc-factory/src"
 MAX_EXPECT=5
 MAX_ALLOW=1
 
+# Counts every occurrence, not every matching line; git grep exits 1 when there is none.
 count() {
-  git grep -c -E "$1" -- "$SOURCES" | awk -F: '{ total += $NF } END { print total + 0 }'
+  { git grep -h -o -E "$1" -- "$SOURCES" || true; } | wc -l | tr -d ' '
 }
 
 status=0
