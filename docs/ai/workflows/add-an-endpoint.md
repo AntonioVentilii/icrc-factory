@@ -12,7 +12,7 @@ canister: get the owner's approval first ([`governance.md`](../governance.md)).
    reusing the helpers in [`reusability.md`](../reusability.md): `mgmt.rs` for management calls,
    `upgrade_ledger_canister` for a ledger upgrade, `mutate_state` for writes.
 3. **Endpoint.** Add the function in `lib.rs` with `#[query]` or `#[update]` and the right guard,
-   and a doc comment with `# Access Control`, `# Arguments` and `# Returns`. A paid method gets a
+   and a doc comment with the sections that apply (`# Access Control`, `# Arguments`, `# Returns`). A paid method gets a
    `SignerMethods` variant and deducts its fee first ([`patterns.md`](../patterns.md#payment)).
 4. **Candid.** `npm run build`, then `npm run did`, and commit the regenerated
    `src/icrc-factory/icrc-factory.did`. `scripts/lint.did.sh` must pass.

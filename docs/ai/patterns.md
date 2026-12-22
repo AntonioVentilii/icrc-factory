@@ -4,9 +4,9 @@ The patterns the canister really uses. Copy these; do not copy the anti-patterns
 
 ## Endpoints
 
-- Every endpoint lives in `lib.rs`, with a doc comment that has `# Access Control`, `# Arguments`
-  and `# Returns` sections, as in `create_icrc_ledger`
-  ([`lib.rs:174`](../../src/icrc-factory/src/lib.rs#L174)).
+- Every endpoint lives in `lib.rs`, with a doc comment. A public method documents the sections
+  that apply to it (`# Access Control`, `# Arguments`, `# Returns`; `# Panics` for a trap), as in
+  `create_icrc_ledger` ([`lib.rs:174`](../../src/icrc-factory/src/lib.rs#L174)).
 - Access is checked with a guard in the attribute, never inside the body:
   `#[update(guard = "caller_is_not_anonymous")]` or `#[update(guard = "caller_is_controller")]`
   ([`lib.rs:195`](../../src/icrc-factory/src/lib.rs#L195), [`guards.rs`](../../src/icrc-factory/src/guards.rs)).

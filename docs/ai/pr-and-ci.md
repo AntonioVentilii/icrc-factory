@@ -27,8 +27,9 @@ npm run did      # when an endpoint or a Candid type changed; commit the .did
 | [`checks.yml`](../../.github/workflows/checks.yml) | `format`, `lint`                      | `checks-pass` |
 | [`tests.yml`](../../.github/workflows/tests.yml)   | `rust` (build the wasm, `cargo test`) | `tests-pass`  |
 
-- `format` runs `npm run format`. On a pull request it commits the changes with the release bot
-  token ("Apply formatting changes"); elsewhere it fails if anything changed.
+- `format` runs `npm run format`. On a pull request, when the release bot token is available, it
+  commits the changes ("Apply formatting changes"); without the token (a fork, for example) or
+  outside a pull request it fails if anything changed.
 - `lint` runs `npm run lint`: prettier check, workspace dependencies, Candid policy, zizmor
   (pedantic) on `.github`, clippy on the wasm target, shellcheck.
 - `tests.yml` runs on every push, including pull request branches.
