@@ -5,8 +5,15 @@ print_help() {
   cat <<-EOF
 
 	Formats bash scripts.
+
+	Usage: $(basename "$0") [flag | file...]
+	where:
+	  no argument     formats every script
+	  file...         formats only these files
+	  --modified, -m  formats the scripts with uncommitted changes
+	  --check, -c     prints what would change, without changing it
+	  --list, -l      prints the scripts it finds
 	EOF
-  # TODO: Consider using clap for argument parsing.  If not, describe the flags here.
 }
 
 # Lists all files that should be formatted.

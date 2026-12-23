@@ -33,7 +33,7 @@ mod init {
     }
 
     #[test]
-    fn test_config_query_with_generic_caller_succeds() {
+    fn test_config_query_with_generic_caller_succeeds() {
         let pic_setup = setup();
 
         let cycles_ledger_canister = cycles_ledger_canister_id();
