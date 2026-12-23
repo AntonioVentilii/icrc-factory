@@ -8,7 +8,6 @@ function install_did_files() {
       canister_name="${array[0]}"
       source="${array[1]}"
       filename="${source##*/}"
-      #      filename="${filename//-/_}" # dfx uses underscores rather than hyphens
       destination=".dfx/local/canisters/${array[0]}/${filename}"
       mkdir -p "$(dirname "$destination")"
       case "$source" in
@@ -49,17 +48,7 @@ generate_declarations() {
   fi
 }
 
-#scripts/setup cargo-binstall candid-extractor didc
-
-cargo build
-
-WASM="target/wasm32-unknown-unknown/release/icrc_factory.wasm"
-
-test -e "$WASM" || cargo build --manifest-path="src/icrc-factory/Cargo.toml" \
-  --target wasm32-unknown-unknown \
-  --release --package "icrc-factory"
-
-candid-extractor "$WASM" >"src/icrc-factory/icrc-factory.did"
+./scripts/did.sh
 
 install_did_files
 

@@ -11,7 +11,6 @@ function generate_did() {
     --target wasm32-unknown-unknown \
     --release --package "$canister"
 
-  # cargo install candid-extractor
   candid-extractor "target/wasm32-unknown-unknown/release/$crate_name.wasm" >"$canister_root/$canister.did"
 }
 
