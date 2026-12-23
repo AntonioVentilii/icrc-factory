@@ -1,139 +1,65 @@
 use candid::{encode_one, Principal};
-use icrc_factory::types::config::{Args, Args::Upgrade, Config, InitArgs};
+use icrc_factory::types::config::{Args, Config, InitArgs};
 
-use crate::utils::pocketic::{
-    caller, controller, cycles_ledger_canister_id, setup, BackendBuilder,
+use crate::utils::{
+    pic_canister::PicCanister,
+    pocketic::{caller, controller, cycles_ledger_canister_id, setup, BackendBuilder},
 };
 
-mod init {
-    use super::*;
-
-    #[test]
-    fn test_init_success() {
-        let pic_setup = setup();
-
-        let cycles_ledger_canister = cycles_ledger_canister_id();
-
-        let config: Config = pic_setup
-            .query(controller(), "config", ())
-            .expect("Failed to query get_config");
-
-        assert_eq!(config.cycles_ledger, cycles_ledger_canister);
+/// Checks that every user but the anonymous one reads this payment ledger from `config`.
+fn assert_config(factory: &PicCanister, cycles_ledger: Principal) {
+    for user in [controller(), caller()] {
+        assert_eq!(
+            factory.query(user, "config", ()),
+            Ok(Config { cycles_ledger }),
+            "{user}"
+        );
     }
 
-    #[test]
-    fn test_init_with_upgrade_args_traps() {
-        let result = std::panic::catch_unwind(|| {
-            let bad_arg = encode_one(Upgrade).expect("encode upgrade args");
+    let anonymous: Result<Config, String> = factory.query(Principal::anonymous(), "config", ());
+    assert!(anonymous.is_err(), "{anonymous:?}");
+}
 
-            let _ = BackendBuilder::default().with_arg(bad_arg).deploy();
-        });
+#[test]
+fn test_init_stores_the_config() {
+    assert_config(&setup(), cycles_ledger_canister_id());
+}
 
-        assert!(result.is_err());
-    }
+#[test]
+fn test_init_with_upgrade_args_traps() {
+    let result = std::panic::catch_unwind(|| {
+        let bad_arg = encode_one(Args::Upgrade).expect("encode upgrade args");
 
-    #[test]
-    fn test_config_query_with_generic_caller_succeds() {
-        let pic_setup = setup();
+        BackendBuilder::default().with_arg(bad_arg).deploy();
+    });
 
-        let cycles_ledger_canister = cycles_ledger_canister_id();
+    assert!(result.is_err());
+}
 
-        let config: Config = pic_setup
-            .query(caller(), "config", ())
-            .expect("Failed to query config as generic caller");
+#[test]
+fn test_upgrade_without_init_args_keeps_the_config() {
+    for arg in [None, Some(Args::Upgrade)] {
+        let factory = setup();
 
-        assert_eq!(config.cycles_ledger, cycles_ledger_canister);
-    }
+        factory
+            .upgrade_latest_wasm(encode_one(arg).expect("encode upgrade args"))
+            .expect("Failed to upgrade");
 
-    #[test]
-    fn test_config_query_with_anonymous_fails() {
-        let pic_setup = setup();
-
-        let result: Result<Config, _> = pic_setup.query(Principal::anonymous(), "config", ());
-
-        assert!(result.is_err());
+        assert_config(&factory, cycles_ledger_canister_id());
     }
 }
 
-mod upgrade {
-    use super::*;
+#[test]
+fn test_upgrade_with_init_args_updates_the_config() {
+    let factory = setup();
+    let new_ledger = Principal::management_canister();
+    let init_args = Args::Init(InitArgs {
+        cycles_ledger: Some(new_ledger),
+    });
 
-    #[test]
-    fn test_upgrade_without_args_keeps_config() {
-        let pic_setup = setup();
+    factory
+        .upgrade_latest_wasm(encode_one(Some(init_args)).expect("encode init args"))
+        .expect("Failed to upgrade");
 
-        let before: Config = pic_setup
-            .query(controller(), "config", ())
-            .expect("Failed to query config (before upgrade)");
-
-        let no_args = encode_one(Option::<Args>::None).expect("encode None upgrade args");
-
-        pic_setup
-            .upgrade_latest_wasm(no_args)
-            .expect("Failed to upgrade");
-
-        let after: Config = pic_setup
-            .query(controller(), "config", ())
-            .expect("Failed to query config (after upgrade)");
-
-        assert_eq!(after, before);
-    }
-
-    #[test]
-    fn test_upgrade_with_init_args_updates_config() {
-        let pic_setup = setup();
-
-        let new_ledger = Principal::anonymous();
-
-        let init_args = encode_one(Some(Args::Init(InitArgs {
-            cycles_ledger: Some(new_ledger),
-        })))
-        .expect("encode Some(Args::Init)");
-
-        pic_setup
-            .upgrade_latest_wasm(init_args)
-            .expect("Failed to upgrade");
-
-        let after: Config = pic_setup
-            .query(caller(), "config", ())
-            .expect("Failed to query config (after upgrade)");
-
-        assert_eq!(after.cycles_ledger, new_ledger);
-    }
-
-    #[test]
-    fn test_upgrade_without_args_keeps_config_for_generic_caller() {
-        let pic_setup = setup();
-
-        let before: Config = pic_setup
-            .query(caller(), "config", ())
-            .expect("Failed to query config as generic caller (before upgrade)");
-
-        let no_args = encode_one(Option::<Args>::None).expect("encode None upgrade args");
-
-        pic_setup
-            .upgrade_latest_wasm(no_args)
-            .expect("Failed to upgrade");
-
-        let after: Config = pic_setup
-            .query(caller(), "config", ())
-            .expect("Failed to query config as generic caller (after upgrade)");
-
-        assert_eq!(after, before);
-    }
-
-    #[test]
-    fn test_upgrade_config_query_with_anonymous_fails_after_upgrade() {
-        let pic_setup = setup();
-
-        let no_args = encode_one(Option::<Args>::None).expect("encode None upgrade args");
-
-        pic_setup
-            .upgrade_latest_wasm(no_args)
-            .expect("Failed to upgrade");
-
-        let result: Result<Config, _> = pic_setup.query(Principal::anonymous(), "config", ());
-
-        assert!(result.is_err());
-    }
+    assert_config(&factory, new_ledger);
 }
