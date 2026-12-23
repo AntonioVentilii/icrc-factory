@@ -1,4 +1,4 @@
-use candid::{decode_one, encode_args, encode_one, Principal};
+use candid::{encode_args, encode_one, Principal};
 use icrc_factory::types::{
     args::create_canister::CreateIcrcIndexArgs,
     config::Args,
@@ -8,24 +8,22 @@ use icrc_factory::types::{
 
 use crate::utils::{
     ledger_suite::{create, setup_with_payer, DEFAULT_LEDGER},
-    pocketic::{caller, controller, setup, PicBackend, PicCanisterTrait},
+    pic_canister::PicCanister,
+    pocketic::{caller, controller, setup},
 };
 
 fn all_canisters(
-    factory: &PicBackend,
+    factory: &PicCanister,
     offset: Option<u64>,
     limit: Option<u64>,
 ) -> Vec<UserCanister> {
-    let reply = factory
-        .pic
-        .query_call(
-            factory.canister_id,
+    factory
+        .query_raw(
             Principal::anonymous(),
             "list_all_canisters_paginated",
             encode_args((offset, limit)).expect("encode the page"),
         )
-        .expect("Failed to list all the canisters");
-    decode_one(&reply).expect("decode the page")
+        .expect("Failed to list all the canisters")
 }
 
 #[test]
@@ -82,7 +80,7 @@ fn test_created_canisters_are_listed_in_pages_and_survive_an_upgrade() {
         payment.clone(),
     );
     let index_args = CreateIcrcIndexArgs {
-        ledger_id: ledger.canister_id(),
+        ledger_id: ledger.canister_id,
     };
     let index = create(&factory, caller(), "create_icrc_index", index_args, payment);
 
@@ -92,15 +90,13 @@ fn test_created_canisters_are_listed_in_pages_and_survive_an_upgrade() {
             .map(|canister| canister.canister_id)
             .collect()
     };
-    assert_eq!(ids(None, None), [ledger.canister_id(), index.canister_id()]);
-    assert_eq!(ids(Some(1), None), [index.canister_id()]);
-    assert_eq!(ids(None, Some(1)), [ledger.canister_id()]);
+    assert_eq!(ids(None, None), [ledger.canister_id, index.canister_id]);
+    assert_eq!(ids(Some(1), None), [index.canister_id]);
+    assert_eq!(ids(None, Some(1)), [ledger.canister_id]);
 
     let before = all_canisters(&factory, None, None);
     factory
-        .upgrade_latest_wasm(Some(
-            encode_one(Args::Upgrade).expect("encode upgrade args"),
-        ))
+        .upgrade_latest_wasm(encode_one(Args::Upgrade).expect("encode upgrade args"))
         .expect("Failed to upgrade");
     assert_eq!(all_canisters(&factory, None, None), before);
 }

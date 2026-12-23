@@ -18,7 +18,10 @@ use icrc_ledger_types::{
 };
 use pocket_ic::PocketIc;
 
-use super::pocketic::{controller, create_canister, BackendBuilder, PicBackend, PicCanisterTrait};
+use super::{
+    pic_canister::PicCanister,
+    pocketic::{controller, create_canister, BackendBuilder},
+};
 
 pub const LEDGER_WASM: &str = "../../target/ic/ic-icrc1-ledger.wasm.gz";
 pub const INDEX_WASM: &str = "../../target/ic/ic-icrc1-index-ng.wasm.gz";
@@ -36,22 +39,6 @@ pub const DEFAULT_LEDGER: CreateIcrcLedgerArgs = CreateIcrcLedgerArgs {
 #[derive(CandidType)]
 enum LedgerArg {
     Init(InitArgs),
-}
-
-/// A canister on the same `PocketIC` instance as the factory.
-pub struct PicCanister {
-    pic: Arc<PocketIc>,
-    canister_id: Principal,
-}
-
-impl PicCanisterTrait for PicCanister {
-    fn pic(&self) -> Arc<PocketIc> {
-        self.pic.clone()
-    }
-
-    fn canister_id(&self) -> Principal {
-        self.canister_id
-    }
 }
 
 pub fn wasm(path: &str) -> Vec<u8> {
@@ -96,7 +83,7 @@ fn install_payment_ledger(pic: &PocketIc, payer: Principal) -> Principal {
 
 /// Deploys the factory with both wasms stored, and lets `payer` pay it in ICRC-2 tokens because an
 /// ingress message cannot attach cycles. Returns the factory and the payment to pass to it.
-pub fn setup_with_payer(payer: Principal) -> (PicBackend, PaymentType) {
+pub fn setup_with_payer(payer: Principal) -> (PicCanister, PaymentType) {
     let builder = BackendBuilder::default();
     let pic = Arc::new(builder.start_pic());
     let payment_ledger = PicCanister {
@@ -104,7 +91,7 @@ pub fn setup_with_payer(payer: Principal) -> (PicBackend, PaymentType) {
         canister_id: install_payment_ledger(&pic, payer),
     };
 
-    let factory = PicBackend {
+    let factory = PicCanister {
         canister_id: builder
             .with_init_args(FactoryInitArgs {
                 cycles_ledger: Some(payment_ledger.canister_id),
@@ -149,7 +136,7 @@ pub fn setup_with_payer(payer: Principal) -> (PicBackend, PaymentType) {
 
 /// Calls a creation endpoint, and returns the new canister.
 pub fn create(
-    factory: &PicBackend,
+    factory: &PicCanister,
     caller: Principal,
     method: &str,
     args: impl CandidType,
@@ -165,7 +152,7 @@ pub fn create(
 
     match result {
         CreateCanisterResult::Ok(canister_id) => PicCanister {
-            pic: factory.pic(),
+            pic: factory.pic.clone(),
             canister_id,
         },
         CreateCanisterResult::Err(err) => panic!("{method} failed: {err:?}"),
