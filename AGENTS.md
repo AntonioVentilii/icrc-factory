@@ -35,15 +35,15 @@ number and name. What it says about this repository in particular:
 
 ## Commands
 
-| Command                | What it does                                                                   |
-| ---------------------- | ------------------------------------------------------------------------------ |
-| `npm ci`               | Installs the JS tooling (prettier and its plugins, bindgen).                   |
-| `npm run build`        | Builds the canister wasm (`wasm32-unknown-unknown`, release).                  |
-| `npm run test`         | Runs `cargo test`, including the PocketIC tests (needs `npm run build` first). |
-| `npm run format`       | prettier, `cargo sort`, `cargo fmt` (nightly from `dev-tools.json`), `shfmt`.  |
-| `npm run lint`         | prettier check, workspace deps, Candid, zizmor, clippy, shellcheck.            |
-| `npm run did`          | Regenerates `icrc-factory.did` from the built wasm with `candid-extractor`.    |
-| `npm run deploy:<net>` | `dfx deploy` to `prod` (mainnet), `staging` or `juno` (local). Owner only.     |
+| Command                | What it does                                                                              |
+| ---------------------- | ----------------------------------------------------------------------------------------- |
+| `npm ci`               | Installs the JS tooling (prettier and its plugins, bindgen).                              |
+| `npm run build`        | Builds the canister wasm (`wasm32-unknown-unknown`, release).                             |
+| `npm run test`         | Runs the unit tests and the PocketIC tests (needs `npm run build` first).                 |
+| `npm run format`       | prettier, `cargo sort`, `cargo fmt` (nightly from `dev-tools.json`), `shfmt`.             |
+| `npm run lint`         | prettier check and every `scripts/lint.*.sh`, see [`pr-and-ci.md`](docs/ai/pr-and-ci.md). |
+| `npm run did`          | Regenerates `icrc-factory.did` from the built wasm with `candid-extractor`.               |
+| `npm run deploy:<net>` | `dfx deploy` to `prod` (mainnet), `staging` or `juno` (local). Owner only.                |
 
 The pinned tool versions are in [`rust-toolchain.toml`](rust-toolchain.toml) (stable 1.90.0, wasm
 target) and [`dev-tools.json`](dev-tools.json) (nightly rustfmt, shfmt, yq, zizmor, ...), installed

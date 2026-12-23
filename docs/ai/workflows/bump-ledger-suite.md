@@ -5,9 +5,8 @@ commit's argument types by hand. Both must move together.
 
 1. **Pick the commit** of a `dfinity/ic` release that ships `ic-icrc1-ledger.wasm.gz` and
    `ic-icrc1-index-ng.wasm.gz`.
-2. **Wasm URLs.** Replace the commit hash in the `wasm:*` scripts of
-   [`package.json`](../../../package.json) (it appears once per script; keep all of them on the
-   same commit).
+2. **Wasm URLs.** Replace `LEDGER_SUITE_COMMIT` in `scripts/set-wasm.sh`. If the new release runs on
+   the pinned PocketIC server, move the release in `scripts/test-rust.sh` too.
 3. **Argument types.** Compare `rs/ledger_suite/icrc1/ledger/src/lib.rs` and
    `rs/ledger_suite/icrc1/index-ng/src/lib.rs` at the new commit with the mirrors under
    [`src/icrc-factory/src/types/ledger_suite/`](../../../src/icrc-factory/src/types/ledger_suite/).

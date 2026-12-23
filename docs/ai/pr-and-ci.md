@@ -22,20 +22,37 @@ npm run did      # when an endpoint or a Candid type changed; commit the .did
 
 ## What CI runs
 
-| Workflow                                           | Jobs                                  | Gate          |
-| -------------------------------------------------- | ------------------------------------- | ------------- |
-| [`checks.yml`](../../.github/workflows/checks.yml) | `format`, `lint`                      | `checks-pass` |
-| [`tests.yml`](../../.github/workflows/tests.yml)   | `rust` (build the wasm, `cargo test`) | `tests-pass`  |
+| Workflow                                           | Jobs                                                    | Gate          |
+| -------------------------------------------------- | ------------------------------------------------------- | ------------- |
+| [`checks.yml`](../../.github/workflows/checks.yml) | `format`, `lint`                                        | `checks-pass` |
+| [`tests.yml`](../../.github/workflows/tests.yml)   | `rust` (build the wasm, check the `.did`, `cargo test`) | `tests-pass`  |
 
 - `format` runs `npm run format`. On a pull request, when the release bot token is available, it
   commits the changes ("Apply formatting changes"); without the token (a fork, for example) or
   outside a pull request it fails if anything changed.
-- `lint` runs `npm run lint`: prettier check, workspace dependencies, Candid policy, zizmor
-  (pedantic) on `.github`, clippy on the wasm target, shellcheck.
+- `lint` runs `npm run lint`: prettier check, then every `scripts/lint.*.sh`: workspace dependencies,
+  dashes, Candid policy, duplication, zizmor (pedantic) on `.github`, clippy on the wasm target,
+  shellcheck, file size, suppressed lints.
+- `rust` fails when `icrc-factory.did` is not what `npm run did` generates.
 - `tests.yml` runs on every push, including pull request branches.
 - Both workflows install their tools through [`.github/actions/prepare`](../../.github/actions/prepare/action.yml).
 - `checks-pass` and `tests-pass` are required by the ruleset on `main`, with strict status checks:
   a branch must be up to date with `main` before it merges.
+
+## Limits
+
+The limits of rules 6, 9 and 14 are checked, not only written. Fix the code instead of raising one.
+
+| Limit                                         | Where it is set                                                                |
+| --------------------------------------------- | ------------------------------------------------------------------------------ |
+| Lines, arguments and complexity of a function | [`clippy.toml`](../../clippy.toml)                                             |
+| `unwrap` and `expect` outside tests           | `[workspace.lints.clippy]` in [`Cargo.toml`](../../Cargo.toml)                 |
+| Lines of a Rust file                          | `scripts/lint.size.sh`; `lib.rs` has a baseline of its own that only goes down |
+| Duplicated code                               | `.jscpd.json`                                                                  |
+| Suppressed lints in the canister              | `scripts/lint.suppressions.sh`                                                 |
+| Em dashes and spaced en dashes                | `scripts/lint.dashes.sh`                                                       |
+
+## Dependencies
 
 Dependabot opens weekly updates for GitHub Actions, cargo and npm (30 day cooldown for cargo
 and npm), see [`dependabot.yml`](../../.github/dependabot.yml).
