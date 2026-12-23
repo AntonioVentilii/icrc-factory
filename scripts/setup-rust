@@ -21,7 +21,7 @@ echo "Using rust version '$RUST_VERSION' and nightly '$NIGHTLY_VERSION'"
 RUSTUP_VERSION="$(jq -re .rustup.version dev-tools.json)"
 
 # No default toolchain: rustup takes the version from ./rust-toolchain.toml.
-run curl --fail "https://raw.githubusercontent.com/rust-lang/rustup/refs/tags/${RUSTUP_VERSION}/rustup-init.sh" -sSf | run sh -s -- -y --no-modify-path --default-toolchain none
+run curl --fail --retry 5 "https://raw.githubusercontent.com/rust-lang/rustup/refs/tags/${RUSTUP_VERSION}/rustup-init.sh" -sSf | run sh -s -- -y --no-modify-path --default-toolchain none
 rustup toolchain install # Version from rust-toolchain.toml
 rustup toolchain install "$NIGHTLY_VERSION"
 rustup component add clippy
