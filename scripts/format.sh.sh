@@ -10,9 +10,10 @@ print_help() {
 	where:
 	  no argument     formats every script
 	  file...         formats only these files
-	  --modified, -m  formats the scripts with uncommitted changes
+	  --modified, -m  formats the tracked scripts with unstaged changes
 	  --check, -c     prints what would change, without changing it
 	  --list, -l      prints the scripts it finds
+	  --help          prints this help
 	EOF
 }
 
