@@ -59,7 +59,6 @@ mod upgrade {
     use super::*;
 
     #[test]
-    #[ignore] // upgrade tests are failing for rate limitation reasons
     fn test_upgrade_without_args_keeps_config() {
         let pic_setup = setup();
 
@@ -81,7 +80,6 @@ mod upgrade {
     }
 
     #[test]
-    #[ignore] // upgrade tests are failing for rate limitation reasons
     fn test_upgrade_with_init_args_updates_config() {
         let pic_setup = setup();
 
@@ -97,14 +95,13 @@ mod upgrade {
             .expect("Failed to upgrade");
 
         let after: Config = pic_setup
-            .query(Principal::anonymous(), "config", ())
+            .query(caller(), "config", ())
             .expect("Failed to query config (after upgrade)");
 
         assert_eq!(after.cycles_ledger, new_ledger);
     }
 
     #[test]
-    #[ignore] // upgrade tests are failing for rate limitation reasons
     fn test_upgrade_without_args_keeps_config_for_generic_caller() {
         let pic_setup = setup();
 
@@ -126,7 +123,6 @@ mod upgrade {
     }
 
     #[test]
-    #[ignore] // upgrade tests are failing for rate limitation reasons
     fn test_upgrade_config_query_with_anonymous_fails_after_upgrade() {
         let pic_setup = setup();
 
