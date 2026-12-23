@@ -177,7 +177,7 @@ async fn set_index_wasm_from_url(url: String) -> SetWasmResult {
 ///     - `transfer_fee`: optional fee (smallest unit)
 ///     - `decimals`: optional decimals
 ///     - `minting_account`: optional minting account
-///   - Any omitted fields fall back to the ledger’s defaults.
+///   - Any omitted fields fall back to the factory’s defaults.
 /// - `payment`: Optional [`PaymentType`]
 ///   - If `None`, defaults to `PaymentType::AttachedCycles`.
 ///
