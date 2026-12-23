@@ -19,16 +19,13 @@ use ic_papi_api::PaymentType;
 use crate::{
     canister::upgrade_ledger_canister,
     guards::{caller_is_controller, caller_is_not_anonymous},
-    ledger::LedgerArgs,
     methods::SignerMethods,
-    mgmt::upgrade_wasm,
     state::{read_config, read_state, set_config, PAYMENT_GUARD},
     types::{
         args::create_canister::{
             CreateIcrcIndexArgs, CreateIcrcLedgerArgs, SetIndexCanisterArgs, SetNameArgs,
-            SetSymbolArgs, UpgradeLedgerCanisterArgs,
+            SetSymbolArgs,
         },
-        candid::Candid,
         config::{Args, Config},
         ledger_suite::ledger::upgrade_args::UpgradeArgs,
         results::{
@@ -38,8 +35,10 @@ use crate::{
         stored_principal::StoredPrincipal,
         user_canister::UserCanister,
     },
-    wasm::ledger_wasm::get_stored_ledger_wasm,
+    user_canister::canisters_page,
 };
+
+const DEFAULT_PAGE_SIZE: u64 = 50;
 
 /// Initializes the canister state on installation.
 ///
@@ -76,13 +75,7 @@ pub fn init(args: Args) {
 pub fn post_upgrade(arg: Option<Args>) {
     match arg {
         Some(Args::Init(arg)) => set_config(arg),
-        _ => {
-            read_state(|s| {
-                let _ = s.config.get().as_ref().expect(
-                    "config is not initialized: reinstall the canister instead of upgrading",
-                );
-            });
-        }
+        _ => read_config(|_| ()),
     }
 }
 
@@ -258,16 +251,14 @@ async fn create_icrc_index(
 /// - `SetCanisterResult::Err(CreateCanisterError)` if the ledger upgrade fails.
 #[update(guard = "caller_is_not_anonymous")]
 async fn set_index_canister(args: SetIndexCanisterArgs) -> SetCanisterResult {
-    let upgrade_arg = LedgerArgs::Upgrade(Some(UpgradeArgs {
+    let changes = UpgradeArgs {
         index_principal: Some(args.index_id),
         ..Default::default()
-    }));
+    };
 
-    upgrade_ledger_canister(UpgradeLedgerCanisterArgs {
-        ledger_id: args.ledger_id,
-        args: upgrade_arg,
-    })
-    .await
+    upgrade_ledger_canister(args.ledger_id, changes)
+        .await
+        .into()
 }
 
 /// Updates a ledger’s token symbol by upgrading the ledger configuration.
@@ -285,16 +276,14 @@ async fn set_index_canister(args: SetIndexCanisterArgs) -> SetCanisterResult {
 /// - `SetCanisterResult::Err(CreateCanisterError)` if the ledger upgrade fails.
 #[update(guard = "caller_is_not_anonymous")]
 async fn set_symbol(args: SetSymbolArgs) -> SetCanisterResult {
-    let upgrade_arg = LedgerArgs::Upgrade(Some(UpgradeArgs {
+    let changes = UpgradeArgs {
         token_symbol: Some(args.symbol),
         ..Default::default()
-    }));
+    };
 
-    upgrade_ledger_canister(UpgradeLedgerCanisterArgs {
-        ledger_id: args.ledger_id,
-        args: upgrade_arg,
-    })
-    .await
+    upgrade_ledger_canister(args.ledger_id, changes)
+        .await
+        .into()
 }
 
 /// Updates a ledger’s token name by upgrading the ledger configuration.
@@ -312,51 +301,39 @@ async fn set_symbol(args: SetSymbolArgs) -> SetCanisterResult {
 /// - `SetCanisterResult::Err(CreateCanisterError)` if the ledger upgrade fails.
 #[update(guard = "caller_is_not_anonymous")]
 async fn set_name(args: SetNameArgs) -> SetCanisterResult {
-    let upgrade_arg = LedgerArgs::Upgrade(Some(UpgradeArgs {
+    let changes = UpgradeArgs {
         token_name: Some(args.name),
         ..Default::default()
-    }));
+    };
 
-    upgrade_ledger_canister(UpgradeLedgerCanisterArgs {
-        ledger_id: args.ledger_id,
-        args: upgrade_arg,
-    })
-    .await
+    upgrade_ledger_canister(args.ledger_id, changes)
+        .await
+        .into()
 }
 
+/// Lists the canisters that the caller created.
+///
+/// # Access Control
+/// - Caller must not be anonymous.
 #[query(guard = "caller_is_not_anonymous")]
 fn list_user_canisters() -> Vec<UserCanister> {
     let stored_principal = StoredPrincipal(ic_cdk::caller());
     read_state(|s| s.user_canister.get(&stored_principal).unwrap_or_default().0)
 }
 
+/// Lists the canisters of every user, one page at a time.
+///
+/// # Arguments
+/// - `offset`: How many canisters to skip, none by default.
+/// - `limit`: How many canisters to return at most, [`DEFAULT_PAGE_SIZE`] by default.
 #[query]
 fn list_all_canisters_paginated(offset: Option<u64>, limit: Option<u64>) -> Vec<UserCanister> {
-    let offset = offset.unwrap_or(0);
-    let limit = limit.unwrap_or(50);
-
     read_state(|s| {
-        let mut out = Vec::new();
-        let mut skipped = 0u64;
-
-        for candid_vec in s.user_canister.values() {
-            let Candid(canisters) = candid_vec;
-
-            for canister in canisters {
-                if skipped < offset {
-                    skipped += 1;
-                    continue;
-                }
-
-                if out.len() as u64 == limit {
-                    return out;
-                }
-
-                out.push(canister);
-            }
-        }
-
-        out
+        canisters_page(
+            &s.user_canister,
+            offset.unwrap_or(0),
+            limit.unwrap_or(DEFAULT_PAGE_SIZE),
+        )
     })
 }
 

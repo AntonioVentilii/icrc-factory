@@ -2,6 +2,7 @@ use core::ops::Deref;
 use std::borrow::Cow;
 
 use candid::{CandidType, Deserialize};
+use ic_cdk::trap;
 use ic_stable_structures::storable::{Bound, Storable};
 
 #[derive(Default)]
@@ -16,7 +17,10 @@ where
     const BOUND: Bound = Bound::Unbounded;
 
     fn to_bytes(&self) -> Cow<'_, [u8]> {
-        Cow::Owned(candid::encode_one(&self.0).expect("encoding should always succeed"))
+        Cow::Owned(
+            candid::encode_one(&self.0)
+                .unwrap_or_else(|e| trap(&format!("Failed to encode a stored value: {e}"))),
+        )
     }
 
     fn into_bytes(self) -> Vec<u8> {
@@ -24,7 +28,10 @@ where
     }
 
     fn from_bytes(bytes: Cow<'_, [u8]>) -> Self {
-        Self(candid::decode_one(bytes.as_ref()).expect("decoding should succeed"))
+        Self(
+            candid::decode_one(bytes.as_ref())
+                .unwrap_or_else(|e| trap(&format!("Failed to decode a stored value: {e}"))),
+        )
     }
 }
 
