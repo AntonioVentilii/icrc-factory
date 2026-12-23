@@ -3,7 +3,7 @@ mod generic;
 mod guards;
 mod index;
 mod ledger;
-pub mod methods;
+mod methods;
 mod mgmt;
 mod state;
 pub mod types;
@@ -317,8 +317,8 @@ async fn set_name(args: SetNameArgs) -> SetCanisterResult {
 /// - Caller must not be anonymous.
 #[query(guard = "caller_is_not_anonymous")]
 fn list_user_canisters() -> Vec<UserCanister> {
-    let stored_principal = StoredPrincipal(ic_cdk::caller());
-    read_state(|s| s.user_canister.get(&stored_principal).unwrap_or_default().0)
+    let user = StoredPrincipal(ic_cdk::caller());
+    read_state(|s| s.user_canister.get(&user).unwrap_or_default().0)
 }
 
 /// Lists the canisters of every user, one page at a time.

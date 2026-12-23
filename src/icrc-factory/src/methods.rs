@@ -12,7 +12,6 @@ pub enum PaidMethod {
 
 impl PaidMethod {
     /// The cost, in cycles, of every paid API method.
-    #[must_use]
     pub fn fee(&self) -> u64 {
         match self {
             PaidMethod::CreateIcrcLedger | PaidMethod::CreateIcrcIndex => {
