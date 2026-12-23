@@ -40,9 +40,9 @@ One Cargo workspace ([`Cargo.toml`](../../Cargo.toml)) with one member, the cani
 Each layer depends only on the ones below it:
 
 1. `lib.rs`, the endpoints.
-2. `create` and `upgrade`, the flows; `guards` and `methods`.
-3. `ledger`, `index`, `user_canisters`, `wasm`, `mgmt`, the pieces the flows put together. `mgmt` and
-   `wasm/utils` only wrap `ic_cdk` calls.
+2. `create` and `upgrade`, the flows, and `guards`.
+3. `ledger`, `index`, `methods`, `user_canisters`, `wasm` and `mgmt`, the pieces the flows put
+   together. `mgmt` and `wasm/utils` only wrap `ic_cdk` calls.
 4. `state`.
 5. `types`, which depends on nothing else in the crate.
 
