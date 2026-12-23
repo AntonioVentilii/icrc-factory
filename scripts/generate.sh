@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
+cd "$(dirname "$(realpath "$0")")/.."
 
-function install_did_files() {
+install_did_files() {
   jq -r '.canisters | to_entries | .[] | select(.value.candid != null) | "\(.key) \(.value.candid)"' dfx.json |
     while read -r line; do
       IFS=', ' read -r -a array <<<"$line"
