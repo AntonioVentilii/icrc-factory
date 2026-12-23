@@ -230,7 +230,8 @@ Updates a ledger’s token name via a configuration upgrade.
 - `dfx` installed and configured
 - Node.js + npm, at the version in `.node-version`
 - Rust, installed by `rustup` at the versions in `rust-toolchain.toml` and `dev-tools.json`
-- `jq`, `yq`, `shfmt`, `shellcheck`, `cargo-sort`, `zizmor` and `candid-extractor`, for formatting and linting. `scripts/setup <tool>` installs them at the versions in `dev-tools.json`, on Linux
+- `jq` and `shellcheck`, from your package manager
+- `yq`, `shfmt`, `cargo-sort`, `zizmor` and `candid-extractor`, for formatting and linting. On Linux, `scripts/setup <tool>` installs them at the versions in `dev-tools.json`
 
 ### Local Development
 
