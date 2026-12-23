@@ -169,7 +169,7 @@ pub fn cycles_ledger_canister_id() -> Principal {
 }
 
 /// Creates an empty canister on the application subnet, the kind of subnet the factory runs on: its
-/// creation fee is what `SignerMethods::fee` covers.
+/// creation fee is what the fee in `methods.rs` covers.
 pub fn create_canister(pic: &PocketIc) -> Principal {
     let subnet_id = *pic
         .topology()
