@@ -71,7 +71,7 @@ check_call_pricing() {
   fi
   (
     export before after diff method_name
-    jq --null-input '{
+    jq --compact-output --null-input '{
       method_name: $ENV.method_name,
       cycles_balance_before: ($ENV.before | gsub("_";"") | tonumber),
       cycles_balance_after: ($ENV.after | gsub("_";"") | tonumber),
