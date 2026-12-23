@@ -20,6 +20,7 @@ A canister that lets callers **create and manage ICRC ledger suite canisters** (
 - [🧾 Public API](#public-api)
   - [Controller-only Updates](#controller-only-updates)
   - [User Updates](#user-updates)
+  - [Queries](#queries)
 - [🚀 Getting Started](#getting-started)
   - [Prerequisites](#prerequisites)
   - [Local Development](#local-development)
@@ -124,7 +125,7 @@ Creates and installs a new **ICRC-1 ledger canister** using the stored ledger WA
 **Parameters**
 
 - **`args`**: `CreateIcrcLedgerArgs` (all fields optional)
-  Ledger initialisation configuration. Any omitted field falls back to the ledger’s default.
+  Ledger initialisation configuration. Any omitted field falls back to the factory’s default.
 
   | Field             | Type              | Description                  |
   | ----------------- | ----------------- | ---------------------------- |
@@ -211,7 +212,14 @@ Updates a ledger’s token name via a configuration upgrade.
 
 ### Queries
 
-> _No query methods are currently exposed._
+- **`config() -> Config`**  
+  Returns the configuration of the factory: the ledger that ICRC-2 payments go through. Not for anonymous callers.
+
+- **`list_user_canisters() -> Vec<UserCanister>`**  
+  Lists the canisters the caller created: their ID, their kind (`IcrcLedger` or `IcrcIndex`) and whether their WASM is installed. Not for anonymous callers.
+
+- **`list_all_canisters_paginated(offset: Option<u64>, limit: Option<u64>) -> Vec<UserCanister>`**  
+  Lists the canisters created by all users, 50 at a time unless `limit` says otherwise.
 
 <a id="getting-started"></a>
 
@@ -235,7 +243,11 @@ npm run format
 npm run lint
 ```
 
-[//]: # 'TODO: add local deploy instructions if you have `dfx.json` configured for local.'
+To try the factory on a local [Juno](https://juno.build) emulator, deploy it and load the two WASMs with:
+
+```bash
+npm run start:juno
+```
 
 ### Deploy to Staging / Mainnet
 
@@ -306,7 +318,7 @@ Explicit example:
 ```bash
 dfx canister call icrc-factory --ic \
   --wallet "$(dfx identity get-wallet --ic)" \
-  --with-cycles 500_000_000_000 \
+  --with-cycles 1_100_000_000_000 \
   create_icrc_index \
   '(record { ledger_id = principal "aaaaa-aa"; }, null)'
 ```
@@ -332,9 +344,17 @@ dfx canister call icrc-factory --ic set_index_canister \
 
 ## 💳 Payment Handling
 
-TBD
+`create_icrc_ledger` and `create_icrc_index` charge a fee in cycles, set per method in [`methods.rs`](src/icrc-factory/src/methods.rs). The `payment` argument says how the caller pays it:
 
-[//]: # 'TODO: add details on how payments are handled, what `PaymentType` options exist, and how to top up cycles. Plus the costs of each method'
+| `PaymentType`           | Who pays, and from where                                                                              |
+| ----------------------- | ----------------------------------------------------------------------------------------------------- |
+| `AttachedCycles`        | The caller, with cycles attached to the call. Only canisters, such as a wallet, can do this. Default. |
+| `CallerPaysIcrc2Cycles` | The caller, from their account on the cycles ledger.                                                  |
+| `PatronPaysIcrc2Cycles` | Someone else, from their account on the cycles ledger.                                                |
+| `CallerPaysIcrc2Tokens` | The caller, from their account on the ledger in the factory’s `config`.                               |
+| `PatronPaysIcrc2Tokens` | Someone else, from their account on the ledger in the factory’s `config`.                             |
+
+The ICRC-2 types need an `icrc2_approve` for the factory first. A patron approves the factory with the caller’s principal as the spender’s subaccount, so that only that caller can spend it.
 
 <a id="credits-and-references"></a>
 
