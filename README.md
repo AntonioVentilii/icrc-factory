@@ -123,7 +123,7 @@ Creates and installs a new **ICRC-1 ledger canister** using the stored ledger WA
 
 **Parameters**
 
-- **`args`** — `CreateIcrcLedgerArgs` (all fields optional)
+- **`args`**: `CreateIcrcLedgerArgs` (all fields optional)
   Ledger initialisation configuration. Any omitted field falls back to the ledger’s default.
 
   | Field             | Type              | Description                  |
@@ -134,7 +134,7 @@ Creates and installs a new **ICRC-1 ledger canister** using the stored ledger WA
   | `decimals`        | `Option<u8>`      | Token decimals               |
   | `minting_account` | `Option<Account>` | Minting account              |
 
-- **`payment`** — `Option<PaymentType>`
+- **`payment`**: `Option<PaymentType>`
   Payment method used for canister creation. Defaults to `AttachedCycles` when `None`.
 
 ---
@@ -149,13 +149,13 @@ Creates and installs a new **ICRC-1 index canister** linked to an existing ledge
 
 **Parameters**
 
-- **`args`** — `CreateIcrcIndexArgs`
+- **`args`**: `CreateIcrcIndexArgs`
 
   | Field       | Type        | Required | Description              |
   | ----------- | ----------- | -------- | ------------------------ |
   | `ledger_id` | `Principal` | yes      | Ledger canister to index |
 
-- **`payment`** — `Option<PaymentType>`
+- **`payment`**: `Option<PaymentType>`
   Payment method used for canister creation. Defaults to `AttachedCycles` when `None`.
 
 ---
