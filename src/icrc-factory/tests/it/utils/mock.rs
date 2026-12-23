@@ -1,5 +1,4 @@
 /// A generic caller user. Typically, a normal user without special permissions.
-#[allow(dead_code)]
 pub const CALLER: &str = "xzg7k-thc6c-idntg-knmtz-2fbhh-utt3e-snqw6-5xph3-54pbp-7axl5-tae";
 
 /// An admin user. Typically, controls the canister.

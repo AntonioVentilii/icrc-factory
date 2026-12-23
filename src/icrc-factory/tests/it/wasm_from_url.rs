@@ -8,7 +8,8 @@ use pocket_ic::common::rest::{
 
 use crate::utils::{
     ledger_suite::{create, setup_with_payer, wasm, DEFAULT_LEDGER, INDEX_WASM, LEDGER_WASM},
-    pocketic::{caller, controller, BackendBuilder, PicBackend, PicCanisterTrait},
+    pic_canister::PicCanister,
+    pocketic::{caller, controller, BackendBuilder},
 };
 
 const URL: &str = "https://example.com/some.wasm.gz";
@@ -18,7 +19,7 @@ const METHODS: [&str; 2] = ["set_ledger_wasm_from_url", "set_index_wasm_from_url
 /// Calls `method` with [`URL`], and answers its outcall with `status` and `body`. Every node gets a
 /// different header, as real servers do with dates and request ids.
 fn set_wasm_from_url(
-    factory: &PicBackend,
+    factory: &PicCanister,
     method: &str,
     status: u16,
     body: &[u8],
@@ -99,7 +100,7 @@ fn test_canisters_are_created_with_the_wasms_from_url() {
         caller(),
         "create_icrc_index",
         CreateIcrcIndexArgs {
-            ledger_id: ledger.canister_id(),
+            ledger_id: ledger.canister_id,
         },
         payment,
     );

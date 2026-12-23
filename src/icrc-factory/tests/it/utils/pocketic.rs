@@ -1,14 +1,14 @@
 //! Utilities for setting up a test environment using `PocketIC`.
-pub mod pic_canister;
 use std::{env, fs::read, sync::Arc, time::Duration};
 
 use candid::{encode_one, Principal};
 use icrc_factory::types::config::{Args::Init, InitArgs};
 use pocket_ic::{PocketIc, PocketIcBuilder};
 
-use super::mock::{CONTROLLER, CYCLES_LEDGER_CANISTER_ID};
-use crate::utils::mock::CALLER;
-pub use crate::utils::pocketic::pic_canister::PicCanisterTrait;
+use super::{
+    mock::{CALLER, CONTROLLER, CYCLES_LEDGER_CANISTER_ID},
+    pic_canister::PicCanister,
+};
 
 const BACKEND_WASM: &str = "../../target/wasm32-unknown-unknown/release/icrc_factory.wasm";
 
@@ -37,8 +37,7 @@ impl BackendBuilder {
     }
 
     pub fn with_init_args(mut self, init: InitArgs) -> Self {
-        let encoded = encode_one(Init(init)).expect("encode init args");
-        self.arg = encoded;
+        self.arg = encode_one(Init(init)).expect("encode init args");
         self
     }
 
@@ -49,14 +48,6 @@ impl BackendBuilder {
     pub fn default_arg() -> Vec<u8> {
         encode_one(Init(default_init_args())).expect("encode default init args")
     }
-
-    pub fn default_controllers() -> Vec<Principal> {
-        vec![controller()]
-    }
-
-    pub fn default_auto_progress_enabled() -> bool {
-        true
-    }
 }
 
 impl Default for BackendBuilder {
@@ -66,8 +57,8 @@ impl Default for BackendBuilder {
             cycles: Self::DEFAULT_CYCLES,
             wasm_path: Self::default_wasm_path(),
             arg: Self::default_arg(),
-            controllers: Self::default_controllers(),
-            auto_progress_enabled: Self::default_auto_progress_enabled(),
+            controllers: vec![controller()],
+            auto_progress_enabled: true,
         }
     }
 }
@@ -92,7 +83,7 @@ impl BackendBuilder {
     }
 
     fn wasm_bytes(&self) -> Vec<u8> {
-        read(self.wasm_path.clone())
+        read(&self.wasm_path)
             .unwrap_or_else(|_| panic!("Could not find the backend wasm: {}", self.wasm_path))
     }
 
@@ -126,16 +117,12 @@ impl BackendBuilder {
             .expect("Test setup error: Failed to set controllers");
     }
 
-    pub fn deploy_backend(&mut self, pic: &PocketIc) -> Principal {
+    pub fn deploy_to(&mut self, pic: &PocketIc) -> Principal {
         let canister_id = self.canister_id(pic);
         self.add_cycles(pic);
         self.install_backend(pic);
         self.set_controllers(pic);
         canister_id
-    }
-
-    pub fn deploy_to(&mut self, pic: &PocketIc) -> Principal {
-        self.deploy_backend(pic)
     }
 
     pub fn start_pic(&self) -> PocketIc {
@@ -149,17 +136,16 @@ impl BackendBuilder {
         pic
     }
 
-    pub fn deploy(&mut self) -> PicBackend {
+    pub fn deploy(&mut self) -> PicCanister {
         let pic = self.start_pic();
         let canister_id = self.deploy_to(&pic);
-        PicBackend {
+        PicCanister {
             pic: Arc::new(pic),
             canister_id,
         }
     }
 }
 
-#[allow(dead_code)]
 pub fn controller() -> Principal {
     Principal::from_text(CONTROLLER)
         .expect("Test setup error: Failed to parse controller principal")
@@ -185,42 +171,18 @@ pub fn create_canister(pic: &PocketIc) -> Principal {
     pic.create_canister_on_subnet(None, None, subnet_id)
 }
 
-pub fn setup() -> PicBackend {
+pub fn setup() -> PicCanister {
     BackendBuilder::default().deploy()
 }
 
-pub struct PicBackend {
-    pub pic: Arc<PocketIc>,
-    pub canister_id: Principal,
-}
-
-impl PicCanisterTrait for PicBackend {
-    fn pic(&self) -> Arc<PocketIc> {
-        self.pic.clone()
+impl PicCanister {
+    pub fn upgrade_latest_wasm(&self, arg: Vec<u8>) -> Result<(), String> {
+        self.upgrade_with_wasm(&BackendBuilder::default_wasm_path(), arg)
     }
 
-    fn canister_id(&self) -> Principal {
-        self.canister_id
-    }
-}
-
-impl PicBackend {
-    #[allow(dead_code)]
-    pub fn upgrade_latest_wasm(&self, encoded_arg: Option<Vec<u8>>) -> Result<(), String> {
-        let backend_wasm_path = BackendBuilder::default_wasm_path();
-        self.upgrade_with_wasm(&backend_wasm_path, encoded_arg)
-    }
-
-    #[allow(dead_code)]
-    pub fn upgrade_with_wasm(
-        &self,
-        backend_wasm_path: &String,
-        encoded_arg: Option<Vec<u8>>,
-    ) -> Result<(), String> {
-        let wasm_bytes = read(backend_wasm_path.clone())
-            .unwrap_or_else(|_| panic!("Could not find the backend wasm: {backend_wasm_path}"));
-
-        let arg = encoded_arg.unwrap_or_else(|| vec![]);
+    pub fn upgrade_with_wasm(&self, wasm_path: &str, arg: Vec<u8>) -> Result<(), String> {
+        let wasm_bytes = read(wasm_path)
+            .unwrap_or_else(|_| panic!("Could not find the backend wasm: {wasm_path}"));
 
         self.pic.advance_time(Duration::from_secs(100_000));
 

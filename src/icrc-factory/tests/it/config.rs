@@ -2,7 +2,7 @@ use candid::{encode_one, Principal};
 use icrc_factory::types::config::{Args, Args::Upgrade, Config, InitArgs};
 
 use crate::utils::pocketic::{
-    caller, controller, cycles_ledger_canister_id, setup, BackendBuilder, PicCanisterTrait,
+    caller, controller, cycles_ledger_canister_id, setup, BackendBuilder,
 };
 
 mod init {
@@ -70,7 +70,7 @@ mod upgrade {
         let no_args = encode_one(Option::<Args>::None).expect("encode None upgrade args");
 
         pic_setup
-            .upgrade_latest_wasm(Some(no_args))
+            .upgrade_latest_wasm(no_args)
             .expect("Failed to upgrade");
 
         let after: Config = pic_setup
@@ -93,7 +93,7 @@ mod upgrade {
         .expect("encode Some(Args::Init)");
 
         pic_setup
-            .upgrade_latest_wasm(Some(init_args))
+            .upgrade_latest_wasm(init_args)
             .expect("Failed to upgrade");
 
         let after: Config = pic_setup
@@ -115,7 +115,7 @@ mod upgrade {
         let no_args = encode_one(Option::<Args>::None).expect("encode None upgrade args");
 
         pic_setup
-            .upgrade_latest_wasm(Some(no_args))
+            .upgrade_latest_wasm(no_args)
             .expect("Failed to upgrade");
 
         let after: Config = pic_setup
@@ -133,7 +133,7 @@ mod upgrade {
         let no_args = encode_one(Option::<Args>::None).expect("encode None upgrade args");
 
         pic_setup
-            .upgrade_latest_wasm(Some(no_args))
+            .upgrade_latest_wasm(no_args)
             .expect("Failed to upgrade");
 
         let result: Result<Config, _> = pic_setup.query(Principal::anonymous(), "config", ());
