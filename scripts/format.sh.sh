@@ -9,7 +9,7 @@ print_help() {
 	Usage: $(basename "$0") [flag | file...]
 	where:
 	  no argument     formats every script
-	  file...         formats only these files
+	  file...         formats only these files; after --, even if a name starts with a dash
 	  --modified, -m  formats the tracked scripts with unstaged changes
 	  --check, -c     prints what would change, without changing it
 	  --list, -l      prints the scripts it finds

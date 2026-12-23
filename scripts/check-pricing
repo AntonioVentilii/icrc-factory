@@ -3,9 +3,9 @@ set -euo pipefail
 
 print_help() {
   cat <<-EOF
-	Checks that API pricing covers cycle costs.
+	Checks that the fee of creating a ledger covers its cycle costs.
 
-	For each API method, this:
+	For each sample call at the end of this script, this:
 	* Gets the canister cycles balance
 	* Makes a sample API call
 	* Gets the cycles balance again
@@ -21,8 +21,8 @@ print_help() {
 	     matching the pattern will be tested.
 	     Default: All methods.
 	Example:
-	  "$(basename "$0")" ic btc
-	     will check pricing for all bitcoin methods.
+	  "$(basename "$0")" staging ledger
+	     will check pricing for the methods that create a ledger, on staging.
 	EOF
 }
 
@@ -54,7 +54,7 @@ remove_underscores() {
 }
 
 check_call_pricing() {
-  local before after method_name
+  local before after diff method_name
   echo "$1" | grep -qE "$METHOD_NAME_PATTERN" || {
     echo "Skipping $1..."
     return
@@ -91,7 +91,7 @@ dfx canister call cycles_ledger icrc2_approve --network "$DFX_NETWORK" "
     };
   }" >/dev/null
 
-: Check that each method is making a profit
+: Check that each sample call is making a profit
 
 check_call_pricing create_icrc_ledger '
 (
