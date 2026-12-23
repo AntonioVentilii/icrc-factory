@@ -8,7 +8,10 @@ use icrc_factory::types::{
     config::InitArgs as FactoryInitArgs,
     ledger_suite::{
         common::FeatureFlags,
-        ledger::init_args::{ArchiveOptions, InitArgs},
+        ledger::{
+            init_args::{ArchiveOptions, InitArgs},
+            LedgerArgs,
+        },
     },
     results::create_canister::CreateCanisterResult,
 };
@@ -36,11 +39,6 @@ pub const DEFAULT_LEDGER: CreateIcrcLedgerArgs = CreateIcrcLedgerArgs {
     minting_account: None,
 };
 
-#[derive(CandidType)]
-enum LedgerArg {
-    Init(InitArgs),
-}
-
 pub fn wasm(path: &str) -> Vec<u8> {
     read(path).unwrap_or_else(|_| panic!("Could not find {path}: run scripts/test-rust.sh"))
 }
@@ -49,7 +47,7 @@ fn install_payment_ledger(pic: &PocketIc, payer: Principal) -> Principal {
     let ledger_id = create_canister(pic);
     pic.add_cycles(ledger_id, FACTORY_CYCLES);
 
-    let arg = LedgerArg::Init(InitArgs {
+    let arg = LedgerArgs::Init(InitArgs {
         minting_account: controller().into(),
         fee_collector_account: None,
         initial_balances: vec![(payer.into(), Nat::from(PAYER_BALANCE))],
