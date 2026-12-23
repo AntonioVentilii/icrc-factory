@@ -161,14 +161,7 @@ async fn set_index_wasm_from_url(url: String) -> SetWasmResult {
 /// - Caller must not be anonymous.
 ///
 /// # Arguments
-/// - `args`: [`CreateIcrcLedgerArgs`]
-///   - All fields inside `args` are optional:
-///     - `symbol`: optional token symbol
-///     - `name`: optional token name
-///     - `transfer_fee`: optional fee (smallest unit)
-///     - `decimals`: optional decimals
-///     - `minting_account`: optional minting account
-///   - Any omitted fields fall back to the factory’s defaults.
+/// - `args`: [`CreateIcrcLedgerArgs`], where the factory’s defaults replace every omitted field.
 /// - `payment`: Optional [`PaymentType`]
 ///   - If `None`, defaults to `PaymentType::AttachedCycles`.
 ///
@@ -306,6 +299,9 @@ async fn set_name(args: SetNameArgs) -> SetCanisterResult {
 ///
 /// # Access Control
 /// - Caller must not be anonymous.
+///
+/// # Returns
+/// - The canisters, oldest first, installed or not.
 #[query(guard = "caller_is_not_anonymous")]
 fn list_user_canisters() -> Vec<UserCanister> {
     let user = StoredPrincipal(ic_cdk::caller());
@@ -320,6 +316,9 @@ fn list_user_canisters() -> Vec<UserCanister> {
 /// # Arguments
 /// - `offset`: How many canisters to skip, none by default.
 /// - `limit`: How many canisters to return at most, [`DEFAULT_PAGE_SIZE`] by default.
+///
+/// # Returns
+/// - The canisters, grouped by the user who created them.
 #[query]
 fn list_all_canisters_paginated(offset: Option<u64>, limit: Option<u64>) -> Vec<UserCanister> {
     read_state(|s| {
