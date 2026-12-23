@@ -2,19 +2,8 @@
 set -euo pipefail
 cd "$(dirname "$(realpath "$0")")/.."
 
-generate_did() {
-  local canister=$1
+./scripts/build.factory.sh
 
-  local crate_name="${canister//-/_}"
-
-  canister_root="src/$canister"
-
-  cargo build --manifest-path="$canister_root/Cargo.toml" \
-    --target wasm32-unknown-unknown \
-    --release --package "$canister"
-
-  # cargo install candid-extractor
-  candid-extractor "target/wasm32-unknown-unknown/release/$crate_name.wasm" >"$canister_root/$canister.did"
-}
-
-generate_did icrc-factory
+did=src/icrc-factory/icrc-factory.did
+candid-extractor target/wasm32-unknown-unknown/release/icrc_factory.wasm >"$did"
+npx prettier --write "$did"
