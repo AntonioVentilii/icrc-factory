@@ -37,7 +37,8 @@ types accepted are listed once in `PAYMENT_GUARD` ([`state.rs`](../../src/icrc-f
   ([`mgmt.rs`](../../src/icrc-factory/src/mgmt.rs)).
 - `ic_cdk::trap` only where the call cannot go on, with a message that says why: init with upgrade
   arguments ([`lib.rs`](../../src/icrc-factory/src/lib.rs)), a missing config
-  ([`state.rs`](../../src/icrc-factory/src/state.rs)), a stored value that does not decode
+  ([`state.rs`](../../src/icrc-factory/src/state.rs)), a stored value that does not
+  encode or decode
   ([`types/candid.rs`](../../src/icrc-factory/src/types/candid.rs)), a full per-user list
   ([`user_canisters.rs`](../../src/icrc-factory/src/user_canisters.rs)). `expect` and `unwrap` are for
   tests.
