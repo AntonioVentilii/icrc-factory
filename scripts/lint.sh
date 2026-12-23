@@ -7,6 +7,7 @@ time (
   ./scripts/lint.cargo-workspace-dependencies.sh
   ./scripts/lint.did.sh
   ./scripts/lint.github.sh
+  ./scripts/lint.ledger-suite.sh
   ./scripts/lint.rust.sh
   ./scripts/lint.sh.sh
 )
