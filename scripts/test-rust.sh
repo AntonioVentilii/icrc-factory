@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+cd "$(dirname "$(realpath "$0")")/.."
 
 # The newest ledger suite releases import a system API that the PocketIC server matching
 # pocket-ic 7.0 does not have, so the tests use an older one.
