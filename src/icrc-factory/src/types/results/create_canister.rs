@@ -20,3 +20,11 @@ pub enum SetCanisterResult {
     Ok(),
     Err(CreateCanisterError),
 }
+impl From<Result<(), CreateCanisterError>> for SetCanisterResult {
+    fn from(result: Result<(), CreateCanisterError>) -> Self {
+        match result {
+            Ok(()) => SetCanisterResult::Ok(),
+            Err(err) => SetCanisterResult::Err(err),
+        }
+    }
+}

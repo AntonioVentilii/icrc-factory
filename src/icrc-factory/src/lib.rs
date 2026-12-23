@@ -19,14 +19,12 @@ use ic_papi_api::PaymentType;
 use crate::{
     canister::upgrade_ledger_canister,
     guards::{caller_is_controller, caller_is_not_anonymous},
-    ledger::LedgerArgs,
     methods::SignerMethods,
-    mgmt::upgrade_wasm,
     state::{read_config, read_state, set_config, PAYMENT_GUARD},
     types::{
         args::create_canister::{
             CreateIcrcIndexArgs, CreateIcrcLedgerArgs, SetIndexCanisterArgs, SetNameArgs,
-            SetSymbolArgs, UpgradeLedgerCanisterArgs,
+            SetSymbolArgs,
         },
         candid::Candid,
         config::{Args, Config},
@@ -38,7 +36,6 @@ use crate::{
         stored_principal::StoredPrincipal,
         user_canister::UserCanister,
     },
-    wasm::ledger_wasm::get_stored_ledger_wasm,
 };
 
 /// Initializes the canister state on installation.
@@ -258,16 +255,14 @@ async fn create_icrc_index(
 /// - `SetCanisterResult::Err(CreateCanisterError)` if the ledger upgrade fails.
 #[update(guard = "caller_is_not_anonymous")]
 async fn set_index_canister(args: SetIndexCanisterArgs) -> SetCanisterResult {
-    let upgrade_arg = LedgerArgs::Upgrade(Some(UpgradeArgs {
+    let changes = UpgradeArgs {
         index_principal: Some(args.index_id),
         ..Default::default()
-    }));
+    };
 
-    upgrade_ledger_canister(UpgradeLedgerCanisterArgs {
-        ledger_id: args.ledger_id,
-        args: upgrade_arg,
-    })
-    .await
+    upgrade_ledger_canister(args.ledger_id, changes)
+        .await
+        .into()
 }
 
 /// Updates a ledger’s token symbol by upgrading the ledger configuration.
@@ -285,16 +280,14 @@ async fn set_index_canister(args: SetIndexCanisterArgs) -> SetCanisterResult {
 /// - `SetCanisterResult::Err(CreateCanisterError)` if the ledger upgrade fails.
 #[update(guard = "caller_is_not_anonymous")]
 async fn set_symbol(args: SetSymbolArgs) -> SetCanisterResult {
-    let upgrade_arg = LedgerArgs::Upgrade(Some(UpgradeArgs {
+    let changes = UpgradeArgs {
         token_symbol: Some(args.symbol),
         ..Default::default()
-    }));
+    };
 
-    upgrade_ledger_canister(UpgradeLedgerCanisterArgs {
-        ledger_id: args.ledger_id,
-        args: upgrade_arg,
-    })
-    .await
+    upgrade_ledger_canister(args.ledger_id, changes)
+        .await
+        .into()
 }
 
 /// Updates a ledger’s token name by upgrading the ledger configuration.
@@ -312,16 +305,14 @@ async fn set_symbol(args: SetSymbolArgs) -> SetCanisterResult {
 /// - `SetCanisterResult::Err(CreateCanisterError)` if the ledger upgrade fails.
 #[update(guard = "caller_is_not_anonymous")]
 async fn set_name(args: SetNameArgs) -> SetCanisterResult {
-    let upgrade_arg = LedgerArgs::Upgrade(Some(UpgradeArgs {
+    let changes = UpgradeArgs {
         token_name: Some(args.name),
         ..Default::default()
-    }));
+    };
 
-    upgrade_ledger_canister(UpgradeLedgerCanisterArgs {
-        ledger_id: args.ledger_id,
-        args: upgrade_arg,
-    })
-    .await
+    upgrade_ledger_canister(args.ledger_id, changes)
+        .await
+        .into()
 }
 
 #[query(guard = "caller_is_not_anonymous")]
