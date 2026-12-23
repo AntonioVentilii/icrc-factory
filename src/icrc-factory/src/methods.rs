@@ -1,4 +1,9 @@
-use crate::generic::MIN_CYCLES_FOR_CANISTER_CREATION;
+/// To create a canister, at least 500 billion cycles are needed to cover the base fee and
+/// installation cost.
+const MIN_CYCLES_FOR_CANISTER_CREATION: u64 = 500_000_000_000;
+
+/// Set with the aid of `scripts/check-pricing`.
+const CYCLES_ABOVE_MINIMUM: u64 = 400_000_000_000;
 
 pub enum SignerMethods {
     CreateIcrcLedger,
@@ -8,12 +13,11 @@ pub enum SignerMethods {
 impl SignerMethods {
     /// The cost, in cycles, of every paid API method.
     #[must_use]
-    #[allow(clippy::match_same_arms)] // Entries are sorted by method, as this makes them easier to manage.
     pub fn fee(&self) -> u64 {
-        // Note: Fees are determined with the aid of scripts/check-pricing
         match self {
-            SignerMethods::CreateIcrcLedger => MIN_CYCLES_FOR_CANISTER_CREATION + 400_000_000_000,
-            SignerMethods::CreateIcrcIndex => MIN_CYCLES_FOR_CANISTER_CREATION + 400_000_000_000,
+            SignerMethods::CreateIcrcLedger | SignerMethods::CreateIcrcIndex => {
+                MIN_CYCLES_FOR_CANISTER_CREATION + CYCLES_ABOVE_MINIMUM
+            }
         }
     }
 }

@@ -18,10 +18,6 @@ use crate::{
     wasm::{index_wasm::get_stored_index_wasm, ledger_wasm::get_stored_ledger_wasm},
 };
 
-/// To create a canister, at least 500 billion cycles are needed to cover the base fee and
-/// installation cost.
-pub const MIN_CYCLES_FOR_CANISTER_CREATION: u64 = 500_000_000_000;
-
 pub async fn create_icrc_ledger(args: CreateIcrcLedgerArgs) -> CreateCanisterResult {
     let cycles = SignerMethods::CreateIcrcLedger.fee();
 
