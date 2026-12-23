@@ -2,6 +2,5 @@
 set -euo pipefail
 cd "$(dirname "$(realpath "$0")")/.."
 
-# The threshold in .jscpd.json is today's duplication rounded up: it is a percentage, so it also moves
-# when other code shrinks.
+# The threshold in .jscpd.json leaves room for repeated imports, not for copy-paste (rule 9).
 npx jscpd --config .jscpd.json src

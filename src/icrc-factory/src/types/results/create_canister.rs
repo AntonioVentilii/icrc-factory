@@ -14,6 +14,14 @@ pub enum CreateCanisterResult {
     Ok(Principal),
     Err(CreateCanisterError),
 }
+impl From<Result<Principal, CreateCanisterError>> for CreateCanisterResult {
+    fn from(result: Result<Principal, CreateCanisterError>) -> Self {
+        match result {
+            Ok(canister_id) => CreateCanisterResult::Ok(canister_id),
+            Err(err) => CreateCanisterResult::Err(err),
+        }
+    }
+}
 
 #[derive(CandidType, Deserialize, Clone, Eq, PartialEq, Debug)]
 pub enum SetCanisterResult {

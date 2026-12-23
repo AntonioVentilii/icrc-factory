@@ -1,12 +1,14 @@
-use candid::{CandidType, Nat};
-use icrc_ledger_types::icrc1::account::Account;
+use candid::{CandidType, Nat, Principal};
 use serde::{Deserialize, Serialize};
 
-use crate::types::ledger_suite::{
-    common::FeatureFlags,
-    ledger::{
-        init_args::{ArchiveOptions, InitArgs},
-        upgrade_args::UpgradeArgs,
+use crate::types::{
+    args::create_canister::CreateIcrcLedgerArgs,
+    ledger_suite::{
+        common::FeatureFlags,
+        ledger::{
+            init_args::{ArchiveOptions, InitArgs},
+            upgrade_args::UpgradeArgs,
+        },
     },
 };
 
@@ -16,21 +18,24 @@ pub enum LedgerArgs {
     Upgrade(Option<UpgradeArgs>),
 }
 
+const DEFAULT_SYMBOL: &str = "TKN";
+const DEFAULT_NAME: &str = "ICRC Token";
+const DEFAULT_TRANSFER_FEE: u64 = 10_000;
+const DEFAULT_DECIMALS: u8 = 8;
+
+/// Fills what `args` leaves out with the factory's defaults; `caller` is the default minter.
 pub fn create_default_ledger_init_args(
-    symbol: String,
-    name: String,
-    transfer_fee: u64,
-    decimals: u8,
-    minting_account: Account,
+    args: CreateIcrcLedgerArgs,
+    caller: Principal,
 ) -> LedgerArgs {
     LedgerArgs::Init(InitArgs {
-        token_symbol: symbol,
-        token_name: name,
-        transfer_fee: Nat::from(transfer_fee),
-        decimals: Some(decimals),
+        token_symbol: args.symbol.unwrap_or_else(|| DEFAULT_SYMBOL.to_string()),
+        token_name: args.name.unwrap_or_else(|| DEFAULT_NAME.to_string()),
+        transfer_fee: Nat::from(args.transfer_fee.unwrap_or(DEFAULT_TRANSFER_FEE)),
+        decimals: Some(args.decimals.unwrap_or(DEFAULT_DECIMALS)),
         metadata: vec![],
         feature_flags: Some(FeatureFlags { icrc2: true }),
-        minting_account,
+        minting_account: args.minting_account.unwrap_or_else(|| caller.into()),
         initial_balances: vec![],
         archive_options: ArchiveOptions {
             num_blocks_to_archive: 1_000,
