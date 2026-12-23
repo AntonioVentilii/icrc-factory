@@ -9,7 +9,7 @@ use pocket_ic::common::rest::{
 use crate::utils::{
     ledger_suite::{create, setup_with_payer, wasm, DEFAULT_LEDGER, INDEX_WASM, LEDGER_WASM},
     pic_canister::PicCanister,
-    pocketic::{caller, controller, BackendBuilder},
+    pocketic::{caller, controller, setup, BackendBuilder},
 };
 
 const URL: &str = "https://example.com/some.wasm.gz";
@@ -120,16 +120,11 @@ fn test_set_wasm_from_url_reports_an_http_error() {
 
 #[test]
 fn test_set_wasm_from_url_is_for_controllers_only() {
-    let factory = BackendBuilder::default().deploy();
+    let factory = setup();
 
     for user in [caller(), Principal::anonymous()] {
         for method in METHODS {
-            let result = factory.pic.update_call(
-                factory.canister_id,
-                user,
-                method,
-                encode_one(URL).expect("encode the url"),
-            );
+            let result = factory.update::<SetWasmResult>(user, method, URL);
             assert!(result.is_err(), "{method}: {result:?}");
         }
     }
