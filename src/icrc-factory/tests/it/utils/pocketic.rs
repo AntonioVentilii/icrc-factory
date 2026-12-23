@@ -21,7 +21,6 @@ fn default_init_args() -> InitArgs {
 #[derive(Debug)]
 pub struct BackendBuilder {
     canister_id: Option<Principal>,
-    cycles: u128,
     wasm_path: String,
     arg: Vec<u8>,
     controllers: Vec<Principal>,
@@ -29,7 +28,7 @@ pub struct BackendBuilder {
 }
 
 impl BackendBuilder {
-    pub const DEFAULT_CYCLES: u128 = 2_000_000_000_000;
+    const DEFAULT_CYCLES: u128 = 2_000_000_000_000;
 
     pub fn with_arg(mut self, arg: Vec<u8>) -> Self {
         self.arg = arg;
@@ -54,7 +53,6 @@ impl Default for BackendBuilder {
     fn default() -> Self {
         Self {
             canister_id: None,
-            cycles: Self::DEFAULT_CYCLES,
             wasm_path: Self::default_wasm_path(),
             arg: Self::default_arg(),
             controllers: vec![controller()],
@@ -98,10 +96,8 @@ impl BackendBuilder {
     }
 
     fn add_cycles(&mut self, pic: &PocketIc) {
-        if self.cycles > 0 {
-            let canister_id = self.canister_id(pic);
-            pic.add_cycles(canister_id, self.cycles);
-        }
+        let canister_id = self.canister_id(pic);
+        pic.add_cycles(canister_id, Self::DEFAULT_CYCLES);
     }
 
     fn install_backend(&mut self, pic: &PocketIc) {
