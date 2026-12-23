@@ -207,6 +207,7 @@ impl PicBackend {
         let arg = encoded_arg.unwrap_or_else(|| vec![]);
 
         self.pic.advance_time(Duration::from_secs(100_000));
+        self.pic.tick();
 
         self.pic
             .upgrade_canister(self.canister_id, wasm_bytes, arg, Some(controller()))
