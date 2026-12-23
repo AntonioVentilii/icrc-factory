@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+cd "$(dirname "$(realpath "$0")")/.."
 
 for tool in "${@}"; do
   echo "Installing '$tool'..."
@@ -16,11 +17,11 @@ for tool in "${@}"; do
     url="$(jq -r '.[env.tool].version as $version | .[env.tool].url | gsub("[$]{VERSION}"; $version)' dev-tools.json)"
     mapfile -t pipe < <(jq -r '.[env.tool].pipe // "cat"' dev-tools.json)
     mkdir -p "$(dirname "$target")"
-    curl -Lf "$url" | "${pipe[@]}" | install -m 755 /dev/stdin "$target"
+    curl -Lf --retry 5 "$url" | "${pipe[@]}" | install -m 755 /dev/stdin "$target"
     ;;
   "sh")
     (
-      version="$(jq -r '.[env.tool].version' dev-tools.json)" "$0-$tool"
+      version="$(jq -r '.[env.tool].version' dev-tools.json)" "./scripts/setup-$tool"
     )
     ;;
   "cargo-install")
