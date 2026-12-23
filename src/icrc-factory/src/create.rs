@@ -13,7 +13,7 @@ use crate::{
         stored_principal::StoredPrincipal,
         user_canister::{UserCanister, UserCanisterKind},
     },
-    user_canister::upsert_user_canister,
+    user_canisters::upsert_user_canister,
     wasm::{index_wasm::get_stored_index_wasm, ledger_wasm::get_stored_ledger_wasm},
 };
 
@@ -83,6 +83,6 @@ async fn create_and_install(
 
 fn record_canister(caller: Principal, canister: UserCanister) {
     mutate_state(|state| {
-        upsert_user_canister(StoredPrincipal(caller), &mut state.user_canister, canister);
+        upsert_user_canister(StoredPrincipal(caller), &mut state.user_canisters, canister);
     });
 }
