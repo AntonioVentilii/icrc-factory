@@ -36,17 +36,17 @@ METHOD_NAME_PATTERN="${2:-.}"
 CANISTER_ID="$(dfx canister id --network "$DFX_NETWORK" icrc-factory)"
 LOG_FILE="check-pricing.${DFX_NETWORK}.$(date --iso-8601=second).jsonl"
 
-to_number() {
-  : Converts symbols such as 1K to 1_000
-  numfmt --from=si | rev | sed 's/.../&_/g' | rev
-}
-
 canister_balance() {
   dfx canister status --network "$DFX_NETWORK" icrc-factory | awk '($1 == "Balance:"){print $2}'
 }
 
 add_underscores_to_number() {
   rev | sed -E 's/.../&_/g;s/_(-?)$/\1/g' | rev
+}
+
+to_number() {
+  : Converts symbols such as 1K to 1_000
+  numfmt --from=si | add_underscores_to_number
 }
 
 remove_underscores() {
