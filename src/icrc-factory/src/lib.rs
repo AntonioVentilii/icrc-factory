@@ -40,14 +40,10 @@ use crate::{
 
 const DEFAULT_PAGE_SIZE: u64 = 50;
 
-/// Initializes the canister state on installation.
+/// Stores the configuration on installation.
 ///
 /// # Arguments
 /// - `args`: Initial configuration arguments.
-///
-/// # Behaviour
-/// - Accepts `Args::Init` and stores the provided configuration.
-/// - Traps if upgrade arguments are provided during installation.
 ///
 /// # Panics
 /// - If `Args::Upgrade` is passed during initial installation.
@@ -59,18 +55,13 @@ pub fn init(args: Args) {
     }
 }
 
-/// Restores or validates state after a canister upgrade.
+/// Overwrites the configuration after an upgrade, or checks that there is one.
 ///
 /// # Arguments
-/// - `arg`: Optional upgrade arguments.
-///
-/// # Behaviour
-/// - If `Args::Init` is provided, the configuration is overwritten.
-/// - Otherwise, the existing configuration is validated.
+/// - `arg`: `Args::Init` overwrites the configuration, anything else keeps it.
 ///
 /// # Panics
-/// - If the canister is upgraded without an existing configuration, indicating an invalid upgrade
-///   (for example, upgrading a freshly installed canister instead of reinstalling).
+/// - If there is no configuration and `arg` does not provide one.
 #[post_upgrade]
 pub fn post_upgrade(arg: Option<Args>) {
     match arg {
@@ -91,10 +82,10 @@ pub fn config() -> Config {
     read_config(std::clone::Clone::clone)
 }
 
-/// Transforms HTTP responses when fetching WASM binaries.
+/// Drops the headers of a fetched WASM binary, because they can differ between nodes.
 ///
-/// # Purpose
-/// - Used as an HTTP transform function to sanitise responses from external WASM sources.
+/// # Access Control
+/// - Anyone can call it; the IC does, for every response to an outcall.
 ///
 /// # Arguments
 /// - `args`: HTTP transform arguments provided by the IC.
@@ -247,7 +238,7 @@ async fn create_icrc_index(
 ///   - `index_id`: **required** principal of the index canister to associate.
 ///
 /// # Returns
-/// - `SetCanisterResult::Ok(())` on success.
+/// - `SetCanisterResult::Ok` on success.
 /// - `SetCanisterResult::Err(CreateCanisterError)` if the ledger upgrade fails.
 #[update(guard = "caller_is_not_anonymous")]
 async fn set_index_canister(args: SetIndexCanisterArgs) -> SetCanisterResult {
@@ -272,7 +263,7 @@ async fn set_index_canister(args: SetIndexCanisterArgs) -> SetCanisterResult {
 ///   - `symbol`: **required** new token symbol.
 ///
 /// # Returns
-/// - `SetCanisterResult::Ok(())` on success.
+/// - `SetCanisterResult::Ok` on success.
 /// - `SetCanisterResult::Err(CreateCanisterError)` if the ledger upgrade fails.
 #[update(guard = "caller_is_not_anonymous")]
 async fn set_symbol(args: SetSymbolArgs) -> SetCanisterResult {
@@ -297,7 +288,7 @@ async fn set_symbol(args: SetSymbolArgs) -> SetCanisterResult {
 ///   - `name`: **required** new token name.
 ///
 /// # Returns
-/// - `SetCanisterResult::Ok(())` on success.
+/// - `SetCanisterResult::Ok` on success.
 /// - `SetCanisterResult::Err(CreateCanisterError)` if the ledger upgrade fails.
 #[update(guard = "caller_is_not_anonymous")]
 async fn set_name(args: SetNameArgs) -> SetCanisterResult {
@@ -322,6 +313,9 @@ fn list_user_canisters() -> Vec<UserCanister> {
 }
 
 /// Lists the canisters of every user, one page at a time.
+///
+/// # Access Control
+/// - Anyone can call it.
 ///
 /// # Arguments
 /// - `offset`: How many canisters to skip, none by default.

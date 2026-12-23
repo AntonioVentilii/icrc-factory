@@ -83,7 +83,7 @@ pub static PAYMENT_GUARD: LazyLock<PaymentGuard<5>> = LazyLock::new(|| PaymentGu
     ],
 });
 
-/// Provides the canister id of the ledger used for payments.
+/// The ledger for the two `Icrc2Tokens` payment types.
 fn payment_ledger() -> Principal {
     read_config(|config| config.cycles_ledger)
 }
