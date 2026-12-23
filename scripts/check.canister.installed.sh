@@ -24,9 +24,9 @@ print_usage() {
 		  $(basename "$0") <CANISTER_NAME> <NETWORK> [--print-status|--print-variant]
 
 		Examples:
-		  $(basename "$0") oisy_points_ledger local
-		  $(basename "$0") oisy_points_ledger ic --print-status
-		  $(basename "$0") oisy_points_ledger staging --print-variant
+		  $(basename "$0") icrc-factory local
+		  $(basename "$0") icrc-factory ic --print-status
+		  $(basename "$0") icrc-factory staging --print-variant
 	EOF
 }
 

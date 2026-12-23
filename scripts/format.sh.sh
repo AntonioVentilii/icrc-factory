@@ -5,8 +5,16 @@ print_help() {
   cat <<-EOF
 
 	Formats bash scripts.
+
+	Usage: $(basename "$0") [flag | file...]
+	where:
+	  no argument     formats every script
+	  file...         formats only these files; after --, even if a name starts with a dash
+	  --modified, -m  formats the tracked scripts with unstaged changes
+	  --check, -c     prints what would change, without changing it
+	  --list, -l      prints the scripts it finds
+	  --help          prints this help
 	EOF
-  # TODO: Consider using clap for argument parsing.  If not, describe the flags here.
 }
 
 # Lists all files that should be formatted.
@@ -19,7 +27,6 @@ filter() {
   while read -r line; do if [[ "$line" = *.sh ]] || file "$line" | grep -qw Bourne; then echo "$line"; fi; done
 }
 
-# Formatting options
 options=(-i 2)
 
 case "${1:-}" in
@@ -28,9 +35,8 @@ case "${1:-}" in
 --check | -c) list_files | xargs -P8 -I{} shfmt "${options[@]}" -d "{}" ;;
 --modified | -m) git ls-files --modified | filter | xargs -P8 -I{} shfmt -l -w "${options[@]}" "{}" ;;
 "") list_files | xargs -P8 -I{} shfmt -l -w "${options[@]}" "{}" ;;
---)
-  shift 1
-  for file in "$@"; do shfmt -l -w "${options[@]}" "$file"; done
+*)
+  [[ "$1" != "--" ]] || shift 1
+  shfmt -l -w "${options[@]}" -- "$@"
   ;;
-*) for file in "$@"; do shfmt -l -w "${options[@]}" "$file"; done ;;
 esac
