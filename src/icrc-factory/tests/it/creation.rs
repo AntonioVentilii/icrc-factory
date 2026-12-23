@@ -7,16 +7,8 @@ use icrc_ledger_types::icrc1::account::Account;
 use serde::de::DeserializeOwned;
 
 use crate::utils::{
-    ledger_suite::{create, setup_with_payer, PicCanister},
+    ledger_suite::{create, setup_with_payer, PicCanister, DEFAULT_LEDGER},
     pocketic::{caller, controller, PicBackend, PicCanisterTrait},
-};
-
-const DEFAULT_LEDGER: CreateIcrcLedgerArgs = CreateIcrcLedgerArgs {
-    symbol: None,
-    name: None,
-    transfer_fee: None,
-    decimals: None,
-    minting_account: None,
 };
 
 fn user_canisters(factory: &PicBackend, caller: Principal) -> Vec<UserCanister> {

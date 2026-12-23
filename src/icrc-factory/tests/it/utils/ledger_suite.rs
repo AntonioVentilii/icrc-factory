@@ -4,6 +4,7 @@ use std::{fs::read, sync::Arc};
 use candid::{encode_args, encode_one, CandidType, Nat, Principal};
 use ic_papi_api::{caller::CallerPaysIcrc2Tokens, PaymentType};
 use icrc_factory::types::{
+    args::create_canister::CreateIcrcLedgerArgs,
     config::InitArgs as FactoryInitArgs,
     ledger_suite::{
         common::FeatureFlags,
@@ -19,10 +20,18 @@ use pocket_ic::PocketIc;
 
 use super::pocketic::{controller, create_canister, BackendBuilder, PicBackend, PicCanisterTrait};
 
-const LEDGER_WASM: &str = "../../target/ic/ic-icrc1-ledger.wasm.gz";
-const INDEX_WASM: &str = "../../target/ic/ic-icrc1-index-ng.wasm.gz";
+pub const LEDGER_WASM: &str = "../../target/ic/ic-icrc1-ledger.wasm.gz";
+pub const INDEX_WASM: &str = "../../target/ic/ic-icrc1-index-ng.wasm.gz";
 const FACTORY_CYCLES: u128 = 100_000_000_000_000;
 const PAYER_BALANCE: u64 = 10_000_000_000_000;
+
+pub const DEFAULT_LEDGER: CreateIcrcLedgerArgs = CreateIcrcLedgerArgs {
+    symbol: None,
+    name: None,
+    transfer_fee: None,
+    decimals: None,
+    minting_account: None,
+};
 
 #[derive(CandidType)]
 enum LedgerArg {
@@ -45,7 +54,7 @@ impl PicCanisterTrait for PicCanister {
     }
 }
 
-fn wasm(path: &str) -> Vec<u8> {
+pub fn wasm(path: &str) -> Vec<u8> {
     read(path).unwrap_or_else(|_| panic!("Could not find {path}: run scripts/test-rust.sh"))
 }
 

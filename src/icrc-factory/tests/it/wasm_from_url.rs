@@ -1,12 +1,18 @@
 use candid::{decode_one, encode_one, Principal};
-use icrc_factory::types::results::set_wasm::SetWasmResult;
+use icrc_factory::types::{
+    args::create_canister::CreateIcrcIndexArgs, results::set_wasm::SetWasmResult,
+};
 use pocket_ic::common::rest::{
     CanisterHttpHeader, CanisterHttpReply, CanisterHttpResponse, MockCanisterHttpResponse,
 };
 
-use crate::utils::pocketic::{caller, controller, BackendBuilder, PicBackend};
+use crate::utils::{
+    ledger_suite::{create, setup_with_payer, wasm, DEFAULT_LEDGER, INDEX_WASM, LEDGER_WASM},
+    pocketic::{caller, controller, BackendBuilder, PicBackend, PicCanisterTrait},
+};
 
 const URL: &str = "https://example.com/some.wasm.gz";
+const MAX_ROUNDS: usize = 20;
 const METHODS: [&str; 2] = ["set_ledger_wasm_from_url", "set_index_wasm_from_url"];
 
 /// Calls `method` with [`URL`], and answers its outcall with `status` and `body`. Every node gets a
@@ -26,13 +32,13 @@ fn set_wasm_from_url(
             encode_one(URL).expect("encode the url"),
         )
         .expect("Failed to submit the call");
-    pic.tick();
-    pic.tick();
 
-    let requests = pic.get_canister_http();
-    let [request] = requests.as_slice() else {
-        panic!("Expected one outcall, got {requests:?}");
-    };
+    let request = (0..MAX_ROUNDS)
+        .find_map(|_| {
+            pic.tick();
+            pic.get_canister_http().pop()
+        })
+        .expect("The factory made no outcall");
     assert_eq!(request.url, URL);
 
     let nodes = pic.topology().subnet_configs[&request.subnet_id]
@@ -60,16 +66,43 @@ fn set_wasm_from_url(
 }
 
 #[test]
-fn test_set_wasm_from_url_returns_the_stored_size() {
-    let factory = BackendBuilder::default().without_auto_progress().deploy();
+fn test_canisters_are_created_with_the_wasms_from_url() {
+    let (factory, payment) = setup_with_payer(caller());
+    factory.pic.stop_progress();
 
-    for method in METHODS {
+    for (method, path) in METHODS.into_iter().zip([LEDGER_WASM, INDEX_WASM]) {
+        let stored = wasm(path);
+        factory
+            .update::<()>(
+                controller(),
+                method.trim_end_matches("_from_url"),
+                Vec::<u8>::new(),
+            )
+            .expect("Failed to clear the wasm");
+
         assert_eq!(
-            set_wasm_from_url(&factory, method, 200, b"wasm"),
-            SetWasmResult::Ok(4),
+            set_wasm_from_url(&factory, method, 200, &stored),
+            SetWasmResult::Ok(stored.len()),
             "{method}"
         );
     }
+
+    let ledger = create(
+        &factory,
+        caller(),
+        "create_icrc_ledger",
+        DEFAULT_LEDGER,
+        payment.clone(),
+    );
+    create(
+        &factory,
+        caller(),
+        "create_icrc_index",
+        CreateIcrcIndexArgs {
+            ledger_id: ledger.canister_id(),
+        },
+        payment,
+    );
 }
 
 #[test]
