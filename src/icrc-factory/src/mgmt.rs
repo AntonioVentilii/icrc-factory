@@ -1,23 +1,22 @@
-use ic_cdk::api::management_canister::{
-    main::{
-        create_canister, install_code, CanisterIdRecord, CanisterInstallMode, CanisterSettings,
-        CreateCanisterArgument, InstallCodeArgument,
-    },
-    provisional::CanisterId,
+use candid::Principal;
+use ic_cdk::api::management_canister::main::{
+    create_canister, install_code, CanisterIdRecord, CanisterInstallMode, CanisterSettings,
+    CreateCanisterArgument, InstallCodeArgument,
 };
 
 pub async fn create_canister_with_ic_mgmt(
     settings: Option<CanisterSettings>,
     cycles: u128,
-) -> Result<CanisterId, String> {
-    create_canister(CreateCanisterArgument { settings }, cycles)
+) -> Result<Principal, String> {
+    let args = CreateCanisterArgument { settings };
+    create_canister(args, cycles)
         .await
         .map(|(CanisterIdRecord { canister_id },)| canister_id)
         .map_err(|(code, msg)| format!("Failed to create canister: {code:?} - {msg}"))
 }
 
 pub async fn install_wasm(
-    canister_id: CanisterId,
+    canister_id: Principal,
     wasm_module: Vec<u8>,
     arg: Vec<u8>,
 ) -> Result<(), String> {
@@ -27,7 +26,7 @@ pub async fn install_wasm(
 }
 
 pub async fn upgrade_wasm(
-    canister_id: CanisterId,
+    canister_id: Principal,
     wasm_module: Vec<u8>,
     arg: Vec<u8>,
 ) -> Result<(), String> {
@@ -43,7 +42,7 @@ pub async fn upgrade_wasm(
 
 async fn run_install_code(
     mode: CanisterInstallMode,
-    canister_id: CanisterId,
+    canister_id: Principal,
     wasm_module: Vec<u8>,
     arg: Vec<u8>,
 ) -> Result<(), String> {
