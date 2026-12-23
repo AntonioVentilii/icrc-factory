@@ -1,6 +1,6 @@
 name: Prepare
 
-description: Checkout and install dependencies
+description: Install the tools and the npm dependencies
 
 runs:
   using: composite
