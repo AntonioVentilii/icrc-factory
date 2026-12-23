@@ -29,8 +29,8 @@ types accepted are listed once in `PAYMENT_GUARD` ([`state.rs`](../../src/icrc-f
   `SetCanisterResult` ([`types/results/create_canister.rs`](../../src/icrc-factory/src/types/results/create_canister.rs)),
   `SetWasmResult` ([`types/results/set_wasm.rs`](../../src/icrc-factory/src/types/results/set_wasm.rs)).
 - Internal functions return a `Result` and use `?`. The flows in
-  [`generic.rs`](../../src/icrc-factory/src/generic.rs) and
-  [`canister.rs`](../../src/icrc-factory/src/canister.rs) return `Result<_, CreateCanisterError>`,
+  [`create.rs`](../../src/icrc-factory/src/create.rs) and
+  [`upgrade.rs`](../../src/icrc-factory/src/upgrade.rs) return `Result<_, CreateCanisterError>`,
   and the calls they make return `Result<_, String>`, mapped into the variant that says what failed.
   Each result variant converts from its `Result` with `From`.
 - Management canister errors become strings with their rejection code
@@ -39,7 +39,7 @@ types accepted are listed once in `PAYMENT_GUARD` ([`state.rs`](../../src/icrc-f
   arguments ([`lib.rs`](../../src/icrc-factory/src/lib.rs)), a missing config
   ([`state.rs`](../../src/icrc-factory/src/state.rs)), a stored value that does not decode
   ([`types/candid.rs`](../../src/icrc-factory/src/types/candid.rs)), a full per-user list
-  ([`user_canister.rs`](../../src/icrc-factory/src/user_canister.rs)). `expect` and `unwrap` are for
+  ([`user_canisters.rs`](../../src/icrc-factory/src/user_canisters.rs)). `expect` and `unwrap` are for
   tests.
 
 ## State
@@ -49,7 +49,7 @@ types accepted are listed once in `PAYMENT_GUARD` ([`state.rs`](../../src/icrc-f
   globals except `PAYMENT_GUARD`, which is rebuilt from the config.
 - Each stable structure has its own `MemoryId` constant in `state.rs` and a type alias in
   [`types/memory.rs`](../../src/icrc-factory/src/types/memory.rs).
-- Values that are not fixed size are stored as `Candid<T>`
+- The stored wasms are plain `Vec<u8>`. Other values are stored as `Candid<T>`
   ([`types/candid.rs`](../../src/icrc-factory/src/types/candid.rs)); map keys that are principals
   are `StoredPrincipal` ([`types/stored_principal.rs`](../../src/icrc-factory/src/types/stored_principal.rs)).
 - The config is set at init or by an upgrade with `Args::Init`, and read with `read_config`
@@ -67,14 +67,14 @@ That commit is the one `scripts/set-wasm.sh` loads; keep the two together
 
 A created canister is recorded for its caller before installation with `installed: false` and
 again after with `installed: true`, through `upsert_user_canister`
-([`generic.rs`](../../src/icrc-factory/src/generic.rs),
-[`user_canister.rs`](../../src/icrc-factory/src/user_canister.rs)).
+([`create.rs`](../../src/icrc-factory/src/create.rs),
+[`user_canisters.rs`](../../src/icrc-factory/src/user_canisters.rs)).
 
 ## Anti-patterns
 
 Found in the code once and removed. Do not bring them back.
 
-1. **A flow copied per canister kind** (rule 9). `create_and_install` in `generic.rs` holds the
+1. **A flow copied per canister kind** (rule 9). `create_and_install` in `create.rs` holds the
    creation flow, `upgrade_ledger_canister` the upgrade; an endpoint passes only what differs.
 2. **A value written where it is used** (rule 5). Defaults, limits and fees are constants of the module
    that owns them: `ledger.rs`, `wasm/utils.rs`, `methods.rs`.

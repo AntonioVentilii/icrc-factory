@@ -5,19 +5,19 @@
 - **Integration tests with PocketIC**: `src/icrc-factory/tests/it/`, one test binary (`main.rs`
   declares the test modules). They deploy the release wasm on a local PocketIC instance and call it
   through Candid, so they test the canister through its public surface (rule 10): install, upgrade
-  and `config` in `config.rs`, creating ledgers and indexes in `creation.rs`, loading a wasm from a
-  URL in `wasm_from_url.rs`.
-- **Unit tests**: `#[cfg(test)] mod tests` next to pure logic, such as paging in `user_canister.rs`
+  and `config` in `config.rs`, creating ledgers and indexes in `creation.rs`, access, payment and
+  listing in `endpoints.rs`, loading a wasm from a URL in `wasm_from_url.rs`.
+- **Unit tests**: `#[cfg(test)] mod tests` next to pure logic, such as paging in `user_canisters.rs`
   and stored bytes in `types/stored_principal.rs`.
 
 ## How a test is written
 
-- Group tests by endpoint or concern in `mod` blocks (`mod init`, `mod upgrade`), named
-  `test_<what>_<outcome>`.
+- One file per concern, one test per behaviour, named `test_<what>_<outcome>` in the integration
+  tests. Loop over the callers or methods that behave alike instead of copying the test.
 - Deploy with `setup()`, or with `BackendBuilder::default()...deploy()` for a custom argument,
   wasm or controllers ([`utils/pocketic.rs`](../../src/icrc-factory/tests/it/utils/pocketic.rs)).
-- Call with `pic_setup.query(caller, "method", args)` or `.update(...)`, typed on the result
-  ([`utils/pocketic/pic_canister.rs`](../../src/icrc-factory/tests/it/utils/pocketic/pic_canister.rs)).
+- Call with `factory.query(caller, "method", args)` or `.update(...)`, typed on the result
+  ([`utils/`](../../src/icrc-factory/tests/it/utils/)).
 - Use the principals from `controller()`, `caller()` and `mock.rs`; add new ones to `mock.rs`.
 - A rejected call (a failing guard) comes back as `Err`; assert on `is_err()` or on the message.
 - Tests may use `expect` and `unwrap`. clippy runs only on the canister crate for the wasm

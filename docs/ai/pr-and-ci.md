@@ -31,10 +31,10 @@ npm run did      # when an endpoint or a Candid type changed; commit the .did
   commits the changes ("Apply formatting changes"); without the token (a fork, for example) or
   outside a pull request it fails if anything changed.
 - `lint` runs `npm run lint`: prettier check, then every `scripts/lint.*.sh`: workspace dependencies,
-  dashes, Candid policy, duplication, zizmor (pedantic) on `.github`, clippy on the wasm target,
-  shellcheck, file size, suppressed lints.
+  dashes, Candid policy, duplication, zizmor (pedantic) on `.github`, the ledger suite commit, clippy
+  on the wasm target, shellcheck, file size, suppressed lints.
 - `rust` fails when `icrc-factory.did` is not what `npm run did` generates.
-- `tests.yml` runs on every push, including pull request branches.
+- Both workflows run on pull requests, on pushes to `main` and on version tags.
 - Both workflows install their tools through [`.github/actions/prepare`](../../.github/actions/prepare/action.yml).
 - `checks-pass` and `tests-pass` are required by the ruleset on `main`, with strict status checks:
   a branch must be up to date with `main` before it merges.
