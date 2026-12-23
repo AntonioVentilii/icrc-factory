@@ -1,30 +1,29 @@
-use candid::Encode;
+use candid::{encode_one, Principal};
 
 use crate::{
-    get_stored_ledger_wasm, types::args::create_canister::UpgradeLedgerCanisterArgs, upgrade_wasm,
-    CreateCanisterError, SetCanisterResult,
+    ledger::LedgerArgs,
+    mgmt::upgrade_wasm,
+    types::{
+        ledger_suite::ledger::upgrade_args::UpgradeArgs,
+        results::create_canister::CreateCanisterError,
+    },
+    wasm::ledger_wasm::get_stored_ledger_wasm,
 };
 
-pub async fn upgrade_ledger_canister(args: UpgradeLedgerCanisterArgs) -> SetCanisterResult {
+pub async fn upgrade_ledger_canister(
+    ledger_id: Principal,
+    args: UpgradeArgs,
+) -> Result<(), CreateCanisterError> {
     let ledger_wasm = get_stored_ledger_wasm();
     if ledger_wasm.is_empty() {
-        return SetCanisterResult::Err(CreateCanisterError::NoWasmStored);
+        return Err(CreateCanisterError::NoWasmStored);
     }
 
-    let upgrade_arg = args.args;
+    let arg = encode_one(LedgerArgs::Upgrade(Some(args))).map_err(|e| {
+        CreateCanisterError::InitArgsEncodingFailed(format!("Failed to encode upgrade args: {e}"))
+    })?;
 
-    let arg = match Encode!(&upgrade_arg) {
-        Ok(arg) => arg,
-        Err(e) => {
-            return SetCanisterResult::Err(CreateCanisterError::InitArgsEncodingFailed(format!(
-                "Failed to encode upgrade args: {e}",
-            )))
-        }
-    };
-
-    if let Err(err) = upgrade_wasm(args.ledger_id, ledger_wasm, arg).await {
-        return SetCanisterResult::Err(CreateCanisterError::WasmInstallationFailed(err));
-    }
-
-    SetCanisterResult::Ok()
+    upgrade_wasm(ledger_id, ledger_wasm, arg)
+        .await
+        .map_err(CreateCanisterError::WasmInstallationFailed)
 }
