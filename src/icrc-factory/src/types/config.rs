@@ -2,7 +2,8 @@ use candid::{CandidType, Deserialize, Principal};
 
 #[derive(CandidType, Deserialize)]
 pub struct InitArgs {
-    /// Payment canister ID. If not provided, the default cycles ledger canister ID will be used.
+    /// Ledger for the `CallerPaysIcrc2Tokens` and `PatronPaysIcrc2Tokens` payments. The cycles
+    /// ledger if not provided.
     pub cycles_ledger: Option<Principal>,
 }
 
@@ -14,7 +15,7 @@ pub enum Args {
 
 #[derive(CandidType, Deserialize, Clone, Debug, Eq, PartialEq)]
 pub struct Config {
-    /// Payment canister ID.
+    /// Ledger for the `CallerPaysIcrc2Tokens` and `PatronPaysIcrc2Tokens` payments.
     pub cycles_ledger: Principal,
 }
 

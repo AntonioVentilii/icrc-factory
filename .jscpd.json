@@ -1,0 +1,7 @@
+{
+	"pattern": "**/*.rs",
+	"threshold": 1,
+	"reporters": ["console"],
+	"gitignore": true,
+	"absolute": false
+}

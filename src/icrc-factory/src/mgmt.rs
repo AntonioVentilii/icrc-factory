@@ -7,11 +7,13 @@ use ic_cdk::api::management_canister::{
     provisional::CanisterId,
 };
 
-pub async fn create_canister_with_ic_mgmt(
-    settings: Option<CanisterSettings>,
+pub async fn create_empty_canister(
+    settings: CanisterSettings,
     cycles: u128,
 ) -> Result<Principal, String> {
-    let args = CreateCanisterArgument { settings };
+    let args = CreateCanisterArgument {
+        settings: Some(settings),
+    };
     create_canister(args, cycles)
         .await
         .map(|(CanisterIdRecord { canister_id },)| canister_id)

@@ -1,3 +1,9 @@
+allow-expect-in-tests = true
+allow-unwrap-in-tests = true
+# The caps of rule 9 of the code standard: split the function instead of raising one.
+too-many-lines-threshold = 50
+too-many-arguments-threshold = 5
+cognitive-complexity-threshold = 5
 disallowed-macros = [
     { path = "std::print", reason = "Use ic_cdk::print instead" },
     { path = "std::println", reason = "Use ic_cdk::println instead" },
