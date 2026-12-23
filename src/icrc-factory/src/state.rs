@@ -63,9 +63,8 @@ pub fn read_config<R>(f: impl FnOnce(&Config) -> R) -> R {
 }
 
 pub fn set_config(arg: InitArgs) {
-    let config = Config::from(arg);
     mutate_state(|state| {
-        state.config.set(Some(Candid(config)));
+        state.config.set(Some(Candid(arg.into())));
     });
 }
 

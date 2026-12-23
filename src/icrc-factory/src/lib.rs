@@ -95,7 +95,7 @@ pub fn post_upgrade(arg: Option<Args>) {
 /// - A clone of the stored `Config`.
 #[query(guard = "caller_is_not_anonymous")]
 pub fn config() -> Config {
-    read_config(std::clone::Clone::clone)
+    read_config(Config::clone)
 }
 
 /// Transforms HTTP responses when fetching WASM binaries.
