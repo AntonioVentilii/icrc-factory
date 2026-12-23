@@ -1,5 +1,5 @@
-# Today's largest function, argument list and complexity: they may shrink, never grow (rule 9).
-too-many-lines-threshold = 67
+# The caps of rule 9 of the code standard: split the function instead of raising one.
+too-many-lines-threshold = 50
 too-many-arguments-threshold = 5
 cognitive-complexity-threshold = 5
 disallowed-macros = [
