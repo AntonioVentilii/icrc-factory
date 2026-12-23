@@ -4,7 +4,7 @@ set -euxo pipefail
 
 cd "$(mktemp -d)"
 
-base_url="https://github.com/cargo-bins/cargo-binstall/releases/download/${version:+v}${version:-latest}/cargo-binstall-"
+base_url="https://github.com/cargo-bins/cargo-binstall/releases/download/v${version:?run scripts/setup cargo-binstall}/cargo-binstall-"
 
 os="$(uname -s)"
 if [ "$os" == "Darwin" ]; then
