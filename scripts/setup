@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+cd "$(dirname "$(realpath "$0")")/.."
 
 for tool in "${@}"; do
   echo "Installing '$tool'..."
@@ -20,7 +21,7 @@ for tool in "${@}"; do
     ;;
   "sh")
     (
-      version="$(jq -r '.[env.tool].version' dev-tools.json)" "$0-$tool"
+      version="$(jq -r '.[env.tool].version' dev-tools.json)" "./scripts/setup-$tool"
     )
     ;;
   "cargo-install")
