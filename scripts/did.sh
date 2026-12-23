@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
+cd "$(dirname "$(realpath "$0")")/.."
 
-function generate_did() {
+generate_did() {
   local canister=$1
 
   local crate_name="${canister//-/_}"
