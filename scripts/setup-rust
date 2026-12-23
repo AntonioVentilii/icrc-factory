@@ -6,7 +6,7 @@ set -euo pipefail
 SCRIPTS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPTS_DIR/.."
 
-function run() {
+run() {
   echo 1>&2 "running $*"
   rc=0 && "$@" || rc="$?"
   if ! [ "$rc" -eq 0 ]; then
