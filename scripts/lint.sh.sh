@@ -24,4 +24,5 @@ options=(-e SC1090 -e SC1091)
 case "${1:-}" in
 --help) print_help && exit 0 ;;
 "") list_files | xargs -P8 -I{} shellcheck "${options[@]}" "{}" ;;
+*) print_help >&2 && exit 1 ;;
 esac
