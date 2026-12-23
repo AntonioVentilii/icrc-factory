@@ -6,12 +6,14 @@ use serde::Serialize;
 
 use crate::types::ledger_suite::common::FeatureFlags;
 
+/// <https://github.com/dfinity/ic/blob/e446c64d99a97e38166be23ff2bfade997d15ff7/rs/ledger_suite/icrc1/ledger/src/lib.rs#L286>
 #[derive(Clone, Eq, PartialEq, Debug, CandidType, Deserialize, Serialize)]
 pub enum ChangeFeeCollector {
     Unset,
     SetTo(Account),
 }
 
+/// <https://github.com/dfinity/ic/blob/e446c64d99a97e38166be23ff2bfade997d15ff7/rs/ledger_suite/icrc1/ledger/src/lib.rs#L301>
 #[derive(Clone, Eq, PartialEq, Debug, Default, CandidType, Deserialize, Serialize)]
 pub struct ChangeArchiveOptions {
     pub trigger_threshold: Option<usize>,

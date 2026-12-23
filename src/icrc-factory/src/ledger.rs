@@ -1,5 +1,4 @@
-use candid::{CandidType, Nat, Principal};
-use serde::{Deserialize, Serialize};
+use candid::{Nat, Principal};
 
 use crate::types::{
     args::create_canister::CreateIcrcLedgerArgs,
@@ -7,21 +6,20 @@ use crate::types::{
         common::FeatureFlags,
         ledger::{
             init_args::{ArchiveOptions, InitArgs},
-            upgrade_args::UpgradeArgs,
+            LedgerArgs,
         },
     },
 };
-
-#[derive(Clone, Eq, PartialEq, Debug, CandidType, Deserialize, Serialize)]
-pub enum LedgerArgs {
-    Init(InitArgs),
-    Upgrade(Option<UpgradeArgs>),
-}
 
 const DEFAULT_SYMBOL: &str = "TKN";
 const DEFAULT_NAME: &str = "ICRC Token";
 const DEFAULT_TRANSFER_FEE: u64 = 10_000;
 const DEFAULT_DECIMALS: u8 = 8;
+
+/// Once this many blocks are in the ledger, it moves the oldest ones to an archive.
+const ARCHIVE_TRIGGER_BLOCKS: usize = 2_000;
+const ARCHIVE_BATCH_BLOCKS: usize = 1_000;
+const ARCHIVE_CREATION_CYCLES: u64 = 10_000_000_000_000;
 
 /// Fills what `args` leaves out with the factory's defaults; `caller` is the default minter.
 pub fn create_default_ledger_init_args(
@@ -38,10 +36,10 @@ pub fn create_default_ledger_init_args(
         minting_account: args.minting_account.unwrap_or_else(|| caller.into()),
         initial_balances: vec![],
         archive_options: ArchiveOptions {
-            num_blocks_to_archive: 1_000,
-            trigger_threshold: 2_000,
+            num_blocks_to_archive: ARCHIVE_BATCH_BLOCKS,
+            trigger_threshold: ARCHIVE_TRIGGER_BLOCKS,
             controller_id: ic_cdk::id(),
-            cycles_for_archive_creation: Some(10_000_000_000_000),
+            cycles_for_archive_creation: Some(ARCHIVE_CREATION_CYCLES),
             max_transactions_per_response: None,
             max_message_size_bytes: None,
             node_max_memory_size_bytes: None,
