@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+cd "$(dirname "$(realpath "$0")")/.."
 
 # The argument types in src/icrc-factory/src/types/ledger_suite mirror this commit of dfinity/ic.
 LEDGER_SUITE_COMMIT="e446c64d99a97e38166be23ff2bfade997d15ff7"
