@@ -4,7 +4,7 @@ use ic_cdk::{api::management_canister::main::CanisterSettings, caller, id};
 use crate::{
     index::create_default_index_init_args,
     ledger::create_default_ledger_init_args,
-    methods::SignerMethods,
+    methods::PaidMethod,
     mgmt::{create_canister_with_ic_mgmt, install_wasm},
     state::mutate_state,
     types::{
@@ -20,7 +20,7 @@ use crate::{
 pub async fn create_icrc_ledger(args: CreateIcrcLedgerArgs) -> CreateCanisterResult {
     create_and_install(
         UserCanisterKind::IcrcLedger,
-        SignerMethods::CreateIcrcLedger.fee(),
+        PaidMethod::CreateIcrcLedger.fee(),
         get_stored_ledger_wasm(),
         create_default_ledger_init_args(args, caller()),
     )
@@ -31,7 +31,7 @@ pub async fn create_icrc_ledger(args: CreateIcrcLedgerArgs) -> CreateCanisterRes
 pub async fn create_icrc_index(args: CreateIcrcIndexArgs) -> CreateCanisterResult {
     create_and_install(
         UserCanisterKind::IcrcIndex,
-        SignerMethods::CreateIcrcIndex.fee(),
+        PaidMethod::CreateIcrcIndex.fee(),
         get_stored_index_wasm(),
         create_default_index_init_args(args.ledger_id),
     )

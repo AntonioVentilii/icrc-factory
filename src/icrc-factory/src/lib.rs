@@ -19,7 +19,7 @@ use ic_papi_api::PaymentType;
 use crate::{
     canister::upgrade_ledger_canister,
     guards::{caller_is_controller, caller_is_not_anonymous},
-    methods::SignerMethods,
+    methods::PaidMethod,
     state::{read_config, read_state, set_config, PAYMENT_GUARD},
     types::{
         args::create_canister::{
@@ -193,7 +193,7 @@ async fn create_icrc_ledger(
     if let Err(err) = PAYMENT_GUARD
         .deduct(
             payment.unwrap_or(PaymentType::AttachedCycles),
-            SignerMethods::CreateIcrcLedger.fee(),
+            PaidMethod::CreateIcrcLedger.fee(),
         )
         .await
     {
@@ -226,7 +226,7 @@ async fn create_icrc_index(
     if let Err(err) = PAYMENT_GUARD
         .deduct(
             payment.unwrap_or(PaymentType::AttachedCycles),
-            SignerMethods::CreateIcrcIndex.fee(),
+            PaidMethod::CreateIcrcIndex.fee(),
         )
         .await
     {
