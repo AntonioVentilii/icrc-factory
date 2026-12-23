@@ -184,7 +184,7 @@ async fn create_icrc_ledger(
         return CreateCanisterResult::Err(CreateCanisterError::PaymentError(err));
     }
 
-    create::create_icrc_ledger(args).await
+    create::create_icrc_ledger(args).await.into()
 }
 
 /// Creates a new ICRC index canister for an existing ledger.
@@ -217,7 +217,7 @@ async fn create_icrc_index(
         return CreateCanisterResult::Err(CreateCanisterError::PaymentError(err));
     }
 
-    create::create_icrc_index(args).await
+    create::create_icrc_index(args).await.into()
 }
 
 /// Associates an index canister with a ledger by upgrading the ledger configuration.
