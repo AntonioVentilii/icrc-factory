@@ -39,3 +39,7 @@ runs:
     - name: Install yq
       shell: bash
       run: scripts/setup yq
+
+    - name: Install the Candid extractor
+      shell: bash
+      run: scripts/setup candid-extractor

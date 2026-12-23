@@ -24,6 +24,11 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Check that the Candid file is up to date
+        run: |
+          npm run did
+          git diff --exit-code src/icrc-factory/icrc-factory.did
+
       - name: Run tests
         run: npm run test
 

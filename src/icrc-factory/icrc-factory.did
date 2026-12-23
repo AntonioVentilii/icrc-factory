@@ -1,7 +1,10 @@
 type Account = record { owner : principal; subaccount : opt blob };
 type Args = variant { Upgrade; Init : InitArgs };
 type CallerPaysIcrc2Tokens = record { ledger : principal };
-type Config = record { cycles_ledger : principal };
+type Config = record {
+	// Payment canister ID.
+	cycles_ledger : principal
+};
 type CreateCanisterError = variant {
 	CanisterCreationFailed : text;
 	NoWasmStored;
@@ -21,13 +24,26 @@ type CreateIcrcLedgerArgs = record {
 	name : opt text;
 	symbol : opt text
 };
-type HttpHeader = record { value : text; name : text };
+// HTTP header.
+type HttpHeader = record {
+	// Value
+	value : text;
+	// Name
+	name : text
+};
+// The returned HTTP response.
 type HttpResponse = record {
+	// The response status (e.g., 200, 404).
 	status : nat;
+	// The response’s body.
 	body : blob;
+	// List of HTTP response headers and their corresponding values.
 	headers : vec HttpHeader
 };
-type InitArgs = record { cycles_ledger : opt principal };
+type InitArgs = record {
+	// Payment canister ID. If not provided, the default cycles ledger canister ID will be used.
+	cycles_ledger : opt principal
+};
 type PatronPaysIcrc2Tokens = record { ledger : principal; patron : Account };
 type PaymentError = variant {
 	LedgerWithdrawFromError : record {
@@ -43,11 +59,21 @@ type PaymentError = variant {
 	UnsupportedPaymentType;
 	InsufficientFunds : record { needed : nat64; available : nat64 }
 };
+// How a caller states that they will pay.
 type PaymentType = variant {
+	// A patron is paying, on behalf of the caller, from an account on the specified ledger.
 	PatronPaysIcrc2Tokens : PatronPaysIcrc2Tokens;
+	// The caller is paying with cycles attached to the call.
+	//
+	// Note: This is available to inter-canister aclls only; not to ingress messages.
+	//
+	// Note: The API does not require additional arguments to support this payment type.
 	AttachedCycles;
+	// The caller is paying with cycles from their main account on the cycles ledger.
 	CallerPaysIcrc2Cycles;
+	// The caller is paying with tokens from their main account on the specified ledger.
 	CallerPaysIcrc2Tokens : CallerPaysIcrc2Tokens;
+	// A patron is paying with cycles on behalf of the caller.
 	PatronPaysIcrc2Cycles : Account
 };
 type RejectionCode = variant {
@@ -78,7 +104,17 @@ type TransferFromError = variant {
 	TooOld;
 	InsufficientFunds : record { balance : nat }
 };
-type TransformArgs = record { context : blob; response : HttpResponse };
+// Type used for encoding/decoding:
+// `record {
+// response : http_response;
+// context : blob;
+// }`
+type TransformArgs = record {
+	// Context for response transformation
+	context : blob;
+	// Raw response from remote service, to be transformed
+	response : HttpResponse
+};
 type UserCanister = record {
 	kind : UserCanisterKind;
 	installed : bool;
@@ -142,7 +178,7 @@ service : (Args) -> {
 	// - `transfer_fee`: optional fee (smallest unit)
 	// - `decimals`: optional decimals
 	// - `minting_account`: optional minting account
-	// - Any omitted fields fall back to the ledger’s defaults.
+	// - Any omitted fields fall back to the factory’s defaults.
 	// - `payment`: Optional [`PaymentType`]
 	// - If `None`, defaults to `PaymentType::AttachedCycles`.
 	//
@@ -153,9 +189,18 @@ service : (Args) -> {
 	create_icrc_ledger : (CreateIcrcLedgerArgs, opt PaymentType) -> (
 		CreateCanisterResult
 	);
+	// Lists the canisters of every user, one page at a time.
+	//
+	// # Arguments
+	// - `offset`: How many canisters to skip, none by default.
+	// - `limit`: How many canisters to return at most, [`DEFAULT_PAGE_SIZE`] by default.
 	list_all_canisters_paginated : (opt nat64, opt nat64) -> (
 		vec UserCanister
 	) query;
+	// Lists the canisters that the caller created.
+	//
+	// # Access Control
+	// - Caller must not be anonymous.
 	list_user_canisters : () -> (vec UserCanister) query;
 	// Associates an index canister with a ledger by upgrading the ledger configuration.
 	//
