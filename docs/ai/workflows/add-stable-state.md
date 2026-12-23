@@ -11,8 +11,8 @@ upgrade. Get the owner's approval first ([`governance.md`](../governance.md)).
    [`types/memory.rs`](../../../src/icrc-factory/src/types/memory.rs) (`StableCell` for one value,
    `StableBTreeMap` for a map).
 3. **Memory id.** Add a `const ..._MEMORY_ID: MemoryId = MemoryId::new(n)` in
-   [`state.rs`](../../../src/icrc-factory/src/state.rs) with an id never used before (ids in use:
-   0, 2, 3, 4; never reuse 1 or any other id that may have held data), a field in `State`, and its
+   [`state.rs`](../../../src/icrc-factory/src/state.rs) with an id never used before (the constants there are
+   the ids in use, and 1 may have held data before), a field in `State`, and its
    `init` in the `STATE` thread local.
 4. **Access.** Read and write only through `read_state` and `mutate_state`; add a small accessor
    module (like `user_canisters.rs`) when more than one place needs it.

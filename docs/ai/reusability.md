@@ -5,25 +5,25 @@ could use, in the same pull request.
 
 ## Canister helpers (`src/icrc-factory/src/`)
 
-| Item                                                                    | Path                  | What it does                                                                              |
-| ----------------------------------------------------------------------- | --------------------- | ----------------------------------------------------------------------------------------- |
-| `caller_is_not_anonymous`                                               | `guards.rs`           | Guard: rejects the anonymous principal.                                                   |
-| `caller_is_controller`                                                  | `guards.rs`           | Guard: accepts only controllers of the factory.                                           |
-| `read_state`, `mutate_state`                                            | `state.rs`            | The only access to the stable `State`.                                                    |
-| `read_config`, `set_config`                                             | `state.rs`            | Read and write the stored `Config`.                                                       |
-| `PAYMENT_GUARD`                                                         | `state.rs`            | The PAPI guard; `deduct(payment, fee)` charges a call.                                    |
-| `PaidMethod::fee`                                                       | `methods.rs`          | Fee in cycles of each paid method.                                                        |
-| `create_and_install`                                                    | `create.rs`           | Creates, records and installs a canister of either kind.                                  |
-| `create_empty_canister`                                                 | `mgmt.rs`             | Creates a canister with settings and cycles, without code.                                |
-| `install_wasm`, `upgrade_wasm`                                          | `mgmt.rs`             | Installs or upgrades a wasm with an encoded argument.                                     |
-| `upgrade_ledger_canister`                                               | `upgrade.rs`          | Upgrades a ledger with the stored ledger wasm and the given `UpgradeArgs`.                |
-| `create_default_ledger_init_args`                                       | `ledger.rs`           | `LedgerArgs::Init` from the endpoint arguments, with the factory's defaults for the rest. |
-| `create_default_index_init_args`                                        | `index.rs`            | `IndexArgs::Init` for a ledger id.                                                        |
-| `upsert_user_canister`                                                  | `user_canisters.rs`   | Adds or updates a created canister in its caller's list (max 1000).                       |
-| `canisters_page`                                                        | `user_canisters.rs`   | One page of the canisters of all users.                                                   |
-| `get_stored_ledger_wasm`, `set_ledger_wasm`, `set_ledger_wasm_from_url` | `wasm/ledger_wasm.rs` | The stored ledger wasm.                                                                   |
-| `get_stored_index_wasm`, `set_index_wasm`, `set_index_wasm_from_url`    | `wasm/index_wasm.rs`  | The stored index wasm.                                                                    |
-| `fetch_wasm_from_url`, `transform_wasm_response`                        | `wasm/utils.rs`       | HTTPS outcall that returns the bytes of a wasm, and its transform (drops headers).        |
+| Item                                                                    | Path                  | What it does                                                                                    |
+| ----------------------------------------------------------------------- | --------------------- | ----------------------------------------------------------------------------------------------- |
+| `caller_is_not_anonymous`                                               | `guards.rs`           | Guard: rejects the anonymous principal.                                                         |
+| `caller_is_controller`                                                  | `guards.rs`           | Guard: accepts only controllers of the factory.                                                 |
+| `read_state`, `mutate_state`                                            | `state.rs`            | The only access to the stable `State`.                                                          |
+| `read_config`, `set_config`                                             | `state.rs`            | Read and write the stored `Config`.                                                             |
+| `PAYMENT_GUARD`                                                         | `state.rs`            | The PAPI guard; `deduct(payment, fee)` charges a call.                                          |
+| `PaidMethod::fee`                                                       | `methods.rs`          | Fee in cycles of each paid method.                                                              |
+| `create_and_install`                                                    | `create.rs`           | Creates, records and installs a canister of either kind.                                        |
+| `create_empty_canister`                                                 | `mgmt.rs`             | Creates a canister with settings and cycles, without code.                                      |
+| `install_wasm`, `upgrade_wasm`                                          | `mgmt.rs`             | Installs or upgrades a wasm with an encoded argument.                                           |
+| `upgrade_ledger_canister`                                               | `upgrade.rs`          | Upgrades a ledger with the stored ledger wasm and the given `UpgradeArgs`.                      |
+| `create_default_ledger_init_args`                                       | `ledger.rs`           | `LedgerArgs::Init` from the endpoint arguments, with the factory's defaults for the rest.       |
+| `create_default_index_init_args`                                        | `index.rs`            | `IndexArgs::Init` for a ledger id.                                                              |
+| `upsert_user_canister`                                                  | `user_canisters.rs`   | Adds or updates a created canister in its caller's list, up to `MAX_USER_CANISTER_LIST_LENGTH`. |
+| `canisters_page`                                                        | `user_canisters.rs`   | One page of the canisters of all users.                                                         |
+| `get_stored_ledger_wasm`, `set_ledger_wasm`, `set_ledger_wasm_from_url` | `wasm/ledger_wasm.rs` | The stored ledger wasm.                                                                         |
+| `get_stored_index_wasm`, `set_index_wasm`, `set_index_wasm_from_url`    | `wasm/index_wasm.rs`  | The stored index wasm.                                                                          |
+| `fetch_wasm_from_url`, `transform_wasm_response`                        | `wasm/utils.rs`       | HTTPS outcall that returns the bytes of a wasm, and its transform (drops headers).              |
 
 ## Types (`src/icrc-factory/src/types/`)
 

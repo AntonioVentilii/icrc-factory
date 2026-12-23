@@ -45,8 +45,7 @@ number and name. What it says about this repository in particular:
 | `npm run did`          | Builds the canister, regenerates `icrc-factory.did` with `candid-extractor`, then formats. |
 | `npm run deploy:<net>` | `dfx deploy` to `prod` (mainnet), `staging` or `juno` (local). Owner only.                 |
 
-The pinned tool versions are in [`rust-toolchain.toml`](rust-toolchain.toml) (stable 1.90.0, wasm
-target) and [`dev-tools.json`](dev-tools.json) (nightly rustfmt, shfmt, yq, zizmor, ...), installed
+The pinned tool versions are in [`rust-toolchain.toml`](rust-toolchain.toml) (stable Rust, wasm target) and [`dev-tools.json`](dev-tools.json) (nightly rustfmt, shfmt, yq, zizmor, ...), installed
 by `scripts/setup <tool>` on Linux (`cargo-binstall` first, because it installs most of the others). shellcheck has no pinned version: CI uses the one of its runner.
 
 ## Layout
