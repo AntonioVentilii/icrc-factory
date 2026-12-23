@@ -2,7 +2,7 @@ type Account = record { owner : principal; subaccount : opt blob };
 type Args = variant { Upgrade; Init : InitArgs };
 type CallerPaysIcrc2Tokens = record { ledger : principal };
 type Config = record {
-	// Payment canister ID.
+	// Ledger for the `CallerPaysIcrc2Tokens` and `PatronPaysIcrc2Tokens` payments.
 	cycles_ledger : principal
 };
 type CreateCanisterError = variant {
@@ -41,7 +41,8 @@ type HttpResponse = record {
 	headers : vec HttpHeader
 };
 type InitArgs = record {
-	// Payment canister ID. If not provided, the default cycles ledger canister ID will be used.
+	// Ledger for the `CallerPaysIcrc2Tokens` and `PatronPaysIcrc2Tokens` payments. The cycles
+	// ledger if not provided.
 	cycles_ledger : opt principal
 };
 type PatronPaysIcrc2Tokens = record { ledger : principal; patron : Account };
@@ -171,14 +172,7 @@ service : (Args) -> {
 	// - Caller must not be anonymous.
 	//
 	// # Arguments
-	// - `args`: [`CreateIcrcLedgerArgs`]
-	// - All fields inside `args` are optional:
-	// - `symbol`: optional token symbol
-	// - `name`: optional token name
-	// - `transfer_fee`: optional fee (smallest unit)
-	// - `decimals`: optional decimals
-	// - `minting_account`: optional minting account
-	// - Any omitted fields fall back to the factory’s defaults.
+	// - `args`: [`CreateIcrcLedgerArgs`], where the factory’s defaults replace every omitted field.
 	// - `payment`: Optional [`PaymentType`]
 	// - If `None`, defaults to `PaymentType::AttachedCycles`.
 	//
@@ -191,9 +185,15 @@ service : (Args) -> {
 	);
 	// Lists the canisters of every user, one page at a time.
 	//
+	// # Access Control
+	// - Anyone can call it.
+	//
 	// # Arguments
 	// - `offset`: How many canisters to skip, none by default.
 	// - `limit`: How many canisters to return at most, [`DEFAULT_PAGE_SIZE`] by default.
+	//
+	// # Returns
+	// - The canisters, grouped by the user who created them.
 	list_all_canisters_paginated : (opt nat64, opt nat64) -> (
 		vec UserCanister
 	) query;
@@ -201,6 +201,9 @@ service : (Args) -> {
 	//
 	// # Access Control
 	// - Caller must not be anonymous.
+	//
+	// # Returns
+	// - The canisters, oldest first, installed or not.
 	list_user_canisters : () -> (vec UserCanister) query;
 	// Associates an index canister with a ledger by upgrading the ledger configuration.
 	//
@@ -213,7 +216,7 @@ service : (Args) -> {
 	// - `index_id`: **required** principal of the index canister to associate.
 	//
 	// # Returns
-	// - `SetCanisterResult::Ok(())` on success.
+	// - `SetCanisterResult::Ok` on success.
 	// - `SetCanisterResult::Err(CreateCanisterError)` if the ledger upgrade fails.
 	set_index_canister : (SetIndexCanisterArgs) -> (SetCanisterResult);
 	// Stores a new ICRC index WASM binary.
@@ -265,7 +268,7 @@ service : (Args) -> {
 	// - `name`: **required** new token name.
 	//
 	// # Returns
-	// - `SetCanisterResult::Ok(())` on success.
+	// - `SetCanisterResult::Ok` on success.
 	// - `SetCanisterResult::Err(CreateCanisterError)` if the ledger upgrade fails.
 	set_name : (SetNameArgs) -> (SetCanisterResult);
 	// Updates a ledger’s token symbol by upgrading the ledger configuration.
@@ -279,13 +282,13 @@ service : (Args) -> {
 	// - `symbol`: **required** new token symbol.
 	//
 	// # Returns
-	// - `SetCanisterResult::Ok(())` on success.
+	// - `SetCanisterResult::Ok` on success.
 	// - `SetCanisterResult::Err(CreateCanisterError)` if the ledger upgrade fails.
 	set_symbol : (SetSymbolArgs) -> (SetCanisterResult);
-	// Transforms HTTP responses when fetching WASM binaries.
+	// Drops the headers of a fetched WASM binary, because they can differ between nodes.
 	//
-	// # Purpose
-	// - Used as an HTTP transform function to sanitise responses from external WASM sources.
+	// # Access Control
+	// - Anyone can call it; the IC does, for every response to an outcall.
 	//
 	// # Arguments
 	// - `args`: HTTP transform arguments provided by the IC.
