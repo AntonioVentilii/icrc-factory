@@ -6,11 +6,11 @@ use crate::types::{
 const MAX_USER_CANISTER_LIST_LENGTH: usize = 1000;
 
 pub fn upsert_user_canister(
-    stored_principal: StoredPrincipal,
-    user_canister: &mut UserCanisterMap,
+    user: StoredPrincipal,
+    user_canisters: &mut UserCanisterMap,
     new_entry: UserCanister,
 ) {
-    let Candid(mut canisters) = user_canister.get(&stored_principal).unwrap_or_default();
+    let Candid(mut canisters) = user_canisters.get(&user).unwrap_or_default();
 
     if let Some(existing) = canisters
         .iter_mut()
@@ -27,16 +27,16 @@ pub fn upsert_user_canister(
         canisters.push(new_entry);
     }
 
-    user_canister.insert(stored_principal, Candid(canisters));
+    user_canisters.insert(user, Candid(canisters));
 }
 
 /// Skips `offset` canisters across all the users, and returns at most `limit`.
 pub fn canisters_page(
-    user_canister: &UserCanisterMap,
+    user_canisters: &UserCanisterMap,
     offset: u64,
     limit: u64,
 ) -> Vec<UserCanister> {
-    user_canister
+    user_canisters
         .values()
         .flat_map(|Candid(canisters)| canisters)
         .skip(to_usize(offset))
@@ -63,11 +63,11 @@ mod tests {
     /// Three users with canisters 0 to 4: one has 0 and 1, one has 2, one has 3 and 4.
     fn five_canisters() -> UserCanisterMap {
         let memory = MemoryManager::init(DefaultMemoryImpl::default());
-        let mut user_canister = UserCanisterMap::init(memory.get(MemoryId::new(0)));
+        let mut user_canisters = UserCanisterMap::init(memory.get(MemoryId::new(0)));
         for (user, canister) in [(1, 0), (1, 1), (2, 2), (3, 3), (3, 4)] {
             upsert_user_canister(
                 StoredPrincipal(Principal::from_slice(&[user])),
-                &mut user_canister,
+                &mut user_canisters,
                 UserCanister {
                     canister_id: Principal::from_slice(&[canister]),
                     kind: UserCanisterKind::IcrcLedger,
@@ -75,7 +75,7 @@ mod tests {
                 },
             );
         }
-        user_canister
+        user_canisters
     }
 
     fn page(offset: u64, limit: u64) -> Vec<u8> {

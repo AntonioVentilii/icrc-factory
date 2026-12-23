@@ -1,5 +1,4 @@
-mod canister;
-mod generic;
+mod create;
 mod guards;
 mod index;
 mod ledger;
@@ -7,7 +6,8 @@ mod methods;
 mod mgmt;
 mod state;
 pub mod types;
-mod user_canister;
+mod upgrade;
+mod user_canisters;
 mod wasm;
 
 use ic_cdk::{
@@ -17,7 +17,6 @@ use ic_cdk::{
 use ic_papi_api::PaymentType;
 
 use crate::{
-    canister::upgrade_ledger_canister,
     guards::{caller_is_controller, caller_is_not_anonymous},
     methods::PaidMethod,
     state::{read_config, read_state, set_config, PAYMENT_GUARD},
@@ -35,7 +34,8 @@ use crate::{
         stored_principal::StoredPrincipal,
         user_canister::UserCanister,
     },
-    user_canister::canisters_page,
+    upgrade::upgrade_ledger_canister,
+    user_canisters::canisters_page,
 };
 
 const DEFAULT_PAGE_SIZE: u64 = 50;
@@ -200,7 +200,7 @@ async fn create_icrc_ledger(
         return CreateCanisterResult::Err(CreateCanisterError::PaymentError(err));
     }
 
-    generic::create_icrc_ledger(args).await
+    create::create_icrc_ledger(args).await
 }
 
 /// Creates a new ICRC index canister for an existing ledger.
@@ -233,7 +233,7 @@ async fn create_icrc_index(
         return CreateCanisterResult::Err(CreateCanisterError::PaymentError(err));
     }
 
-    generic::create_icrc_index(args).await
+    create::create_icrc_index(args).await
 }
 
 /// Associates an index canister with a ledger by upgrading the ledger configuration.
@@ -318,7 +318,7 @@ async fn set_name(args: SetNameArgs) -> SetCanisterResult {
 #[query(guard = "caller_is_not_anonymous")]
 fn list_user_canisters() -> Vec<UserCanister> {
     let user = StoredPrincipal(ic_cdk::caller());
-    read_state(|s| s.user_canister.get(&user).unwrap_or_default().0)
+    read_state(|s| s.user_canisters.get(&user).unwrap_or_default().0)
 }
 
 /// Lists the canisters of every user, one page at a time.
@@ -330,7 +330,7 @@ fn list_user_canisters() -> Vec<UserCanister> {
 fn list_all_canisters_paginated(offset: Option<u64>, limit: Option<u64>) -> Vec<UserCanister> {
     read_state(|s| {
         canisters_page(
-            &s.user_canister,
+            &s.user_canisters,
             offset.unwrap_or(0),
             limit.unwrap_or(DEFAULT_PAGE_SIZE),
         )
