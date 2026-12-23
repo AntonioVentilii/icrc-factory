@@ -106,7 +106,7 @@ These are restricted to **canister controllers**.
   Fetches the index WASM from a URL and stores it.
 
 > [!NOTE]
-> The project includes an HTTP response transform (`transform_wasm_response`) to sanitise fetched WASM responses.
+> The project includes an HTTP response transform (`transform_wasm_response`) that drops the headers of a fetched WASM, because they can differ between nodes.
 
 ### User Updates
 
@@ -213,7 +213,7 @@ Updates a ledger’s token name via a configuration upgrade.
 ### Queries
 
 - **`config() -> Config`**  
-  Returns the configuration of the factory: the ledger that ICRC-2 payments go through. Not for anonymous callers.
+  Returns the configuration of the factory: the ledger for `CallerPaysIcrc2Tokens` and `PatronPaysIcrc2Tokens` payments. Not for anonymous callers.
 
 - **`list_user_canisters() -> Vec<UserCanister>`**  
   Lists the canisters the caller created: their ID, their kind (`IcrcLedger` or `IcrcIndex`) and whether their WASM is installed. Not for anonymous callers.
@@ -228,15 +228,17 @@ Updates a ledger’s token name via a configuration upgrade.
 ### Prerequisites
 
 - `dfx` installed and configured
-- Node.js + npm (for formatting / scripts)
+- Node.js + npm, at the version in `.node-version`
+- Rust, installed by `rustup` at the versions in `rust-toolchain.toml` and `dev-tools.json`
+- `jq`, `yq`, `shfmt`, `shellcheck`, `cargo-sort`, `zizmor` and `candid-extractor`, for formatting and linting. `scripts/setup <tool>` installs them at the versions in `dev-tools.json`, on Linux
 
 ### Local Development
 
 ```bash
 # install JS tooling (formatting, etc.)
-npm install
+npm ci
 
-# format all sources (prettier + rust formatting script)
+# format all sources (prettier, Cargo.toml, Rust and shell scripts)
 npm run format
 
 # lint all sources
@@ -337,7 +339,7 @@ dfx canister call icrc-factory --ic set_name \
 
 ```bash
 dfx canister call icrc-factory --ic set_index_canister \
-  '(record { ledger_id = principal "aaaaa-aa"; index_id = principal "bbbbb-bb"; })'
+  '(record { ledger_id = principal "aaaaa-aa"; index_id = principal "<INDEX_ID>"; })'
 ```
 
 <a id="payment-handling"></a>
@@ -354,7 +356,7 @@ dfx canister call icrc-factory --ic set_index_canister \
 | `CallerPaysIcrc2Tokens` | The caller, from their account on the ledger in the factory’s `config`.                               |
 | `PatronPaysIcrc2Tokens` | Someone else, from their account on the ledger in the factory’s `config`.                             |
 
-The ICRC-2 types need an `icrc2_approve` for the factory first. A patron approves the factory with the caller’s principal as the spender’s subaccount, so that only that caller can spend it.
+The ICRC-2 types need an `icrc2_approve` for the factory first. A patron sets the spender’s subaccount to the caller’s account identifier (the 32 bytes that `dfx ledger account-id` prints for the caller), so that only that caller can spend the approval.
 
 <a id="credits-and-references"></a>
 
