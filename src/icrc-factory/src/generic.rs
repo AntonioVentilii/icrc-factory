@@ -5,7 +5,7 @@ use crate::{
     index::create_default_index_init_args,
     ledger::create_default_ledger_init_args,
     methods::PaidMethod,
-    mgmt::{create_canister_with_ic_mgmt, install_wasm},
+    mgmt::{create_empty_canister, install_wasm},
     state::mutate_state,
     types::{
         args::create_canister::{CreateIcrcIndexArgs, CreateIcrcLedgerArgs},
@@ -55,7 +55,7 @@ async fn create_and_install(
         ..Default::default()
     };
 
-    let canister_id = create_canister_with_ic_mgmt(Some(settings), cycles.into())
+    let canister_id = create_empty_canister(settings, cycles.into())
         .await
         .map_err(CreateCanisterError::CanisterCreationFailed)?;
 
