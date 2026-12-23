@@ -10,7 +10,7 @@ use ic_stable_structures::{
 use crate::types::{
     candid::Candid,
     config::{Config, InitArgs},
-    memory::{ConfigCell, IcrcLedgerWasmCell, UserCanisterMap},
+    memory::{ConfigCell, IcrcIndexWasmCell, IcrcLedgerWasmCell, UserCanisterMap},
 };
 
 const CONFIG_MEMORY_ID: MemoryId = MemoryId::new(0);
@@ -25,9 +25,9 @@ thread_local! {
 
     static STATE: RefCell<State> = RefCell::new(
         MEMORY_MANAGER.with(|mm| State {
-             config: ConfigCell::init(mm.borrow().get(CONFIG_MEMORY_ID), None),
+            config: ConfigCell::init(mm.borrow().get(CONFIG_MEMORY_ID), None),
             icrc_ledger_wasm: IcrcLedgerWasmCell::init(mm.borrow().get(ICRC_LEDGER_WASM_MEMORY_ID), Vec::new()),
-            icrc_index_wasm: IcrcLedgerWasmCell::init(mm.borrow().get(ICRC_INDEX_WASM_MEMORY_ID),Vec::new()),
+            icrc_index_wasm: IcrcIndexWasmCell::init(mm.borrow().get(ICRC_INDEX_WASM_MEMORY_ID), Vec::new()),
             user_canister: UserCanisterMap::init(mm.borrow().get(USER_CANISTER_MEMORY_ID)),
         })
     );
@@ -36,7 +36,7 @@ thread_local! {
 pub struct State {
     pub config: ConfigCell,
     pub icrc_ledger_wasm: IcrcLedgerWasmCell,
-    pub icrc_index_wasm: IcrcLedgerWasmCell,
+    pub icrc_index_wasm: IcrcIndexWasmCell,
     pub user_canister: UserCanisterMap,
 }
 
