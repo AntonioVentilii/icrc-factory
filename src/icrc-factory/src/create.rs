@@ -9,7 +9,7 @@ use crate::{
     state::mutate_state,
     types::{
         args::create_canister::{CreateIcrcIndexArgs, CreateIcrcLedgerArgs},
-        results::create_canister::{CreateCanisterError, CreateCanisterResult},
+        results::create_canister::CreateCanisterError,
         stored_principal::StoredPrincipal,
         user_canister::{UserCanister, UserCanisterKind},
     },
@@ -17,7 +17,9 @@ use crate::{
     wasm::{index_wasm::get_stored_index_wasm, ledger_wasm::get_stored_ledger_wasm},
 };
 
-pub async fn create_icrc_ledger(args: CreateIcrcLedgerArgs) -> CreateCanisterResult {
+pub async fn create_icrc_ledger(
+    args: CreateIcrcLedgerArgs,
+) -> Result<Principal, CreateCanisterError> {
     create_and_install(
         UserCanisterKind::IcrcLedger,
         PaidMethod::CreateIcrcLedger.fee(),
@@ -25,10 +27,11 @@ pub async fn create_icrc_ledger(args: CreateIcrcLedgerArgs) -> CreateCanisterRes
         create_default_ledger_init_args(args, caller()),
     )
     .await
-    .into()
 }
 
-pub async fn create_icrc_index(args: CreateIcrcIndexArgs) -> CreateCanisterResult {
+pub async fn create_icrc_index(
+    args: CreateIcrcIndexArgs,
+) -> Result<Principal, CreateCanisterError> {
     create_and_install(
         UserCanisterKind::IcrcIndex,
         PaidMethod::CreateIcrcIndex.fee(),
@@ -36,7 +39,6 @@ pub async fn create_icrc_index(args: CreateIcrcIndexArgs) -> CreateCanisterResul
         create_default_index_init_args(args.ledger_id),
     )
     .await
-    .into()
 }
 
 async fn create_and_install(
