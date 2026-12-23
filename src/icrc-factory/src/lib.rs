@@ -246,7 +246,7 @@ async fn create_icrc_index(
 /// Associates an index canister with a ledger by upgrading the ledger configuration.
 ///
 /// # Access Control
-/// - Caller must not be anonymous.
+/// - Caller must have created the ledger through this factory.
 ///
 /// # Arguments
 /// - `args`: [`SetIndexCanisterArgs`]
@@ -255,7 +255,7 @@ async fn create_icrc_index(
 ///
 /// # Returns
 /// - `SetCanisterResult::Ok(())` on success.
-/// - `SetCanisterResult::Err(CreateCanisterError)` if the ledger upgrade fails.
+/// - `SetCanisterResult::Err(CreateCanisterError)` if access is denied or the upgrade fails.
 #[update(guard = "caller_is_not_anonymous")]
 async fn set_index_canister(args: SetIndexCanisterArgs) -> SetCanisterResult {
     let upgrade_arg = LedgerArgs::Upgrade(Some(UpgradeArgs {
@@ -273,7 +273,7 @@ async fn set_index_canister(args: SetIndexCanisterArgs) -> SetCanisterResult {
 /// Updates a ledger’s token symbol by upgrading the ledger configuration.
 ///
 /// # Access Control
-/// - Caller must not be anonymous.
+/// - Caller must have created the ledger through this factory.
 ///
 /// # Arguments
 /// - `args`: [`SetSymbolArgs`]
@@ -282,7 +282,7 @@ async fn set_index_canister(args: SetIndexCanisterArgs) -> SetCanisterResult {
 ///
 /// # Returns
 /// - `SetCanisterResult::Ok(())` on success.
-/// - `SetCanisterResult::Err(CreateCanisterError)` if the ledger upgrade fails.
+/// - `SetCanisterResult::Err(CreateCanisterError)` if access is denied or the upgrade fails.
 #[update(guard = "caller_is_not_anonymous")]
 async fn set_symbol(args: SetSymbolArgs) -> SetCanisterResult {
     let upgrade_arg = LedgerArgs::Upgrade(Some(UpgradeArgs {
@@ -300,7 +300,7 @@ async fn set_symbol(args: SetSymbolArgs) -> SetCanisterResult {
 /// Updates a ledger’s token name by upgrading the ledger configuration.
 ///
 /// # Access Control
-/// - Caller must not be anonymous.
+/// - Caller must have created the ledger through this factory.
 ///
 /// # Arguments
 /// - `args`: [`SetNameArgs`]
@@ -309,7 +309,7 @@ async fn set_symbol(args: SetSymbolArgs) -> SetCanisterResult {
 ///
 /// # Returns
 /// - `SetCanisterResult::Ok(())` on success.
-/// - `SetCanisterResult::Err(CreateCanisterError)` if the ledger upgrade fails.
+/// - `SetCanisterResult::Err(CreateCanisterError)` if access is denied or the upgrade fails.
 #[update(guard = "caller_is_not_anonymous")]
 async fn set_name(args: SetNameArgs) -> SetCanisterResult {
     let upgrade_arg = LedgerArgs::Upgrade(Some(UpgradeArgs {

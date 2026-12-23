@@ -109,7 +109,8 @@ These are restricted to **canister controllers**.
 
 ### User Updates
 
-These require the caller to be **non-anonymous**.
+These require the caller to be **non-anonymous**. The `set_*` updates also require the caller to have
+created the ledger through this factory, and return `NotLedgerOwner` otherwise.
 
 ---
 
@@ -313,18 +314,28 @@ dfx canister call icrc-factory --ic \
 
 ### Set Token Name / Symbol
 
+Call with the same identity or wallet that created the ledger.
+
 ```bash
-dfx canister call icrc-factory --ic set_symbol \
+dfx canister call icrc-factory --ic \
+  --wallet "$(dfx identity get-wallet --ic)" \
+  set_symbol \
   '(record { ledger_id = principal "aaaaa-aa"; symbol = "TKN"; })'
 
-dfx canister call icrc-factory --ic set_name \
+dfx canister call icrc-factory --ic \
+  --wallet "$(dfx identity get-wallet --ic)" \
+  set_name \
   '(record { ledger_id = principal "aaaaa-aa"; name = "My Token"; })'
 ```
 
 ### Attach an Index to a Ledger
 
+Call with the same identity or wallet that created the ledger.
+
 ```bash
-dfx canister call icrc-factory --ic set_index_canister \
+dfx canister call icrc-factory --ic \
+  --wallet "$(dfx identity get-wallet --ic)" \
+  set_index_canister \
   '(record { ledger_id = principal "aaaaa-aa"; index_id = principal "bbbbb-bb"; })'
 ```
 

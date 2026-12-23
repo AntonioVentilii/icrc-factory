@@ -1,6 +1,10 @@
+use candid::Principal;
+
 use crate::types::{
-    candid::Candid, memory::UserCanisterMap, stored_principal::StoredPrincipal,
-    user_canister::UserCanister,
+    candid::Candid,
+    memory::UserCanisterMap,
+    stored_principal::StoredPrincipal,
+    user_canister::{UserCanister, UserCanisterKind},
 };
 
 const MAX_USER_CANISTER_LIST_LENGTH: usize = 1000;
@@ -28,4 +32,55 @@ pub fn upsert_user_canister(
     }
 
     user_canister.insert(stored_principal, Candid(canisters));
+}
+
+pub fn owns_ledger(
+    stored_principal: &StoredPrincipal,
+    user_canister: &UserCanisterMap,
+    ledger_id: Principal,
+) -> bool {
+    user_canister
+        .get(stored_principal)
+        .unwrap_or_default()
+        .iter()
+        .any(|c| c.canister_id == ledger_id && c.kind == UserCanisterKind::IcrcLedger)
+}
+
+#[cfg(test)]
+mod tests {
+    use ic_stable_structures::{
+        memory_manager::{MemoryId, MemoryManager},
+        DefaultMemoryImpl,
+    };
+
+    use super::*;
+
+    #[test]
+    fn owns_only_the_ledgers_in_its_own_list() {
+        let memory = MemoryManager::init(DefaultMemoryImpl::default());
+        let mut user_canister = UserCanisterMap::init(memory.get(MemoryId::new(0)));
+        let owner = StoredPrincipal(Principal::from_slice(&[1]));
+        let other = StoredPrincipal(Principal::from_slice(&[2]));
+        let ledger_id = Principal::from_slice(&[3]);
+        let index_id = Principal::from_slice(&[4]);
+
+        for (canister_id, kind) in [
+            (ledger_id, UserCanisterKind::IcrcLedger),
+            (index_id, UserCanisterKind::IcrcIndex),
+        ] {
+            upsert_user_canister(
+                owner,
+                &mut user_canister,
+                UserCanister {
+                    canister_id,
+                    kind,
+                    installed: true,
+                },
+            );
+        }
+
+        assert!(owns_ledger(&owner, &user_canister, ledger_id));
+        assert!(!owns_ledger(&owner, &user_canister, index_id));
+        assert!(!owns_ledger(&other, &user_canister, ledger_id));
+    }
 }

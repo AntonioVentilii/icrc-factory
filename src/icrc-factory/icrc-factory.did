@@ -4,6 +4,7 @@ type CallerPaysIcrc2Tokens = record { ledger : principal };
 type Config = record { cycles_ledger : principal };
 type CreateCanisterError = variant {
 	CanisterCreationFailed : text;
+	NotLedgerOwner;
 	NoWasmStored;
 	WasmInstallationFailed : text;
 	PaymentError : PaymentError;
@@ -160,7 +161,7 @@ service : (Args) -> {
 	// Associates an index canister with a ledger by upgrading the ledger configuration.
 	//
 	// # Access Control
-	// - Caller must not be anonymous.
+	// - Caller must have created the ledger through this factory.
 	//
 	// # Arguments
 	// - `args`: [`SetIndexCanisterArgs`]
@@ -169,7 +170,7 @@ service : (Args) -> {
 	//
 	// # Returns
 	// - `SetCanisterResult::Ok(())` on success.
-	// - `SetCanisterResult::Err(CreateCanisterError)` if the ledger upgrade fails.
+	// - `SetCanisterResult::Err(CreateCanisterError)` if access is denied or the upgrade fails.
 	set_index_canister : (SetIndexCanisterArgs) -> (SetCanisterResult);
 	// Stores a new ICRC index WASM binary.
 	//
@@ -212,7 +213,7 @@ service : (Args) -> {
 	// Updates a ledger’s token name by upgrading the ledger configuration.
 	//
 	// # Access Control
-	// - Caller must not be anonymous.
+	// - Caller must have created the ledger through this factory.
 	//
 	// # Arguments
 	// - `args`: [`SetNameArgs`]
@@ -221,12 +222,12 @@ service : (Args) -> {
 	//
 	// # Returns
 	// - `SetCanisterResult::Ok(())` on success.
-	// - `SetCanisterResult::Err(CreateCanisterError)` if the ledger upgrade fails.
+	// - `SetCanisterResult::Err(CreateCanisterError)` if access is denied or the upgrade fails.
 	set_name : (SetNameArgs) -> (SetCanisterResult);
 	// Updates a ledger’s token symbol by upgrading the ledger configuration.
 	//
 	// # Access Control
-	// - Caller must not be anonymous.
+	// - Caller must have created the ledger through this factory.
 	//
 	// # Arguments
 	// - `args`: [`SetSymbolArgs`]
@@ -235,7 +236,7 @@ service : (Args) -> {
 	//
 	// # Returns
 	// - `SetCanisterResult::Ok(())` on success.
-	// - `SetCanisterResult::Err(CreateCanisterError)` if the ledger upgrade fails.
+	// - `SetCanisterResult::Err(CreateCanisterError)` if access is denied or the upgrade fails.
 	set_symbol : (SetSymbolArgs) -> (SetCanisterResult);
 	// Transforms HTTP responses when fetching WASM binaries.
 	//

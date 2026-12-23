@@ -3,6 +3,7 @@ use candid::{CandidType, Deserialize, Principal};
 #[derive(CandidType, Deserialize, Clone, Eq, PartialEq, Debug)]
 pub enum CreateCanisterError {
     NoWasmStored,
+    NotLedgerOwner,
     CanisterCreationFailed(String),
     InitArgsEncodingFailed(String),
     WasmInstallationFailed(String),
