@@ -1,10 +1,9 @@
 use candid::{encode_one, Principal};
 
 use crate::{
-    ledger::LedgerArgs,
     mgmt::upgrade_wasm,
     types::{
-        ledger_suite::ledger::upgrade_args::UpgradeArgs,
+        ledger_suite::ledger::{upgrade_args::UpgradeArgs, LedgerArgs},
         results::create_canister::CreateCanisterError,
     },
     wasm::ledger_wasm::get_stored_ledger_wasm,
