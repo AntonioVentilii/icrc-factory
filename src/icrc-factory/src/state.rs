@@ -56,7 +56,7 @@ pub fn mutate_state<R>(f: impl FnOnce(&mut State) -> R) -> R {
 pub fn read_config<R>(f: impl FnOnce(&Config) -> R) -> R {
     read_state(|state| {
         let config = state.config.get().as_ref().unwrap_or_else(|| {
-            trap("config is not initialized: reinstall the canister instead of upgrading")
+            trap("config is not initialized: upgrade the canister with Args::Init")
         });
         f(config)
     })
