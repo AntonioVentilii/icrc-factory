@@ -20,7 +20,7 @@ where
     }
 
     fn into_bytes(self) -> Vec<u8> {
-        self.to_bytes().to_vec()
+        self.to_bytes().into_owned()
     }
 
     fn from_bytes(bytes: Cow<'_, [u8]>) -> Self {
