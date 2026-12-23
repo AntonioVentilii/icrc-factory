@@ -85,6 +85,12 @@ impl BackendBuilder {
         self
     }
 
+    /// Leaves time to the test, which must run the rounds and answer the HTTPS outcalls itself.
+    pub fn without_auto_progress(mut self) -> Self {
+        self.auto_progress_enabled = false;
+        self
+    }
+
     fn wasm_bytes(&self) -> Vec<u8> {
         read(self.wasm_path.clone())
             .unwrap_or_else(|_| panic!("Could not find the backend wasm: {}", self.wasm_path))
