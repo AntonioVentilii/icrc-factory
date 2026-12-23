@@ -17,13 +17,20 @@ pub trait PicCanisterTrait {
     fn canister_id(&self) -> Principal;
 
     /// Makes an update call to the canister.
-    #[allow(dead_code)]
     fn update<T>(&self, caller: Principal, method: &str, arg: impl CandidType) -> Result<T, String>
     where
         T: for<'a> Deserialize<'a> + CandidType,
     {
+        self.update_raw(caller, method, encode_one(arg).unwrap())
+    }
+
+    /// Makes an update call with an encoded argument, for methods that take more than one.
+    fn update_raw<T>(&self, caller: Principal, method: &str, arg: Vec<u8>) -> Result<T, String>
+    where
+        T: for<'a> Deserialize<'a> + CandidType,
+    {
         self.pic()
-            .update_call(self.canister_id(), caller, method, encode_one(arg).unwrap())
+            .update_call(self.canister_id(), caller, method, arg)
             .map_err(|e| {
                 format!(
                     "Update call error. RejectionCode: {:?}, Error: {}",

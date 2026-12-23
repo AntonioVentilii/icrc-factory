@@ -36,7 +36,6 @@ impl BackendBuilder {
         self
     }
 
-    #[allow(dead_code)]
     pub fn with_init_args(mut self, init: InitArgs) -> Self {
         let encoded = encode_one(Init(init)).expect("encode init args");
         self.arg = encoded;
@@ -101,11 +100,7 @@ impl BackendBuilder {
         if let Some(canister_id) = self.canister_id {
             canister_id
         } else {
-            let fiduciary_subnet_id = pic
-                .topology()
-                .get_fiduciary()
-                .expect("pic should have a fiduciary subnet.");
-            let canister_id = pic.create_canister_on_subnet(None, None, fiduciary_subnet_id);
+            let canister_id = create_canister(pic);
             self.canister_id = Some(canister_id);
             canister_id
         }
@@ -143,15 +138,19 @@ impl BackendBuilder {
         self.deploy_backend(pic)
     }
 
-    pub fn deploy(&mut self) -> PicBackend {
+    pub fn start_pic(&self) -> PocketIc {
         let pic = PocketIcBuilder::new()
             .with_ii_subnet()
-            .with_fiduciary_subnet()
+            .with_application_subnet()
             .build();
         if self.auto_progress_enabled {
             pic.auto_progress();
         }
+        pic
+    }
 
+    pub fn deploy(&mut self) -> PicBackend {
+        let pic = self.start_pic();
         let canister_id = self.deploy_to(&pic);
         PicBackend {
             pic: Arc::new(pic),
@@ -173,6 +172,17 @@ pub fn caller() -> Principal {
 pub fn cycles_ledger_canister_id() -> Principal {
     Principal::from_text(CYCLES_LEDGER_CANISTER_ID)
         .expect("Test setup error: Failed to parse cycles ledger canister principal")
+}
+
+/// Creates an empty canister on the application subnet, the kind of subnet the factory runs on: its
+/// creation fee is what `SignerMethods::fee` covers.
+pub fn create_canister(pic: &PocketIc) -> Principal {
+    let subnet_id = *pic
+        .topology()
+        .get_app_subnets()
+        .first()
+        .expect("pic should have an application subnet.");
+    pic.create_canister_on_subnet(None, None, subnet_id)
 }
 
 pub fn setup() -> PicBackend {
