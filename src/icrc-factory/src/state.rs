@@ -1,6 +1,7 @@
 use std::{cell::RefCell, sync::LazyLock};
 
 use candid::Principal;
+use ic_cdk::trap;
 use ic_papi_guard::guards::any::{PaymentGuard, VendorPaymentConfig};
 use ic_stable_structures::{
     memory_manager::{MemoryId, MemoryManager},
@@ -54,11 +55,10 @@ pub fn mutate_state<R>(f: impl FnOnce(&mut State) -> R) -> R {
 /// - If the `STATE.config` is not initialized.
 pub fn read_config<R>(f: impl FnOnce(&Config) -> R) -> R {
     read_state(|state| {
-        f(state
-            .config
-            .get()
-            .as_ref()
-            .expect("config is not initialized"))
+        let config = state.config.get().as_ref().unwrap_or_else(|| {
+            trap("config is not initialized: upgrade the canister with Args::Init")
+        });
+        f(config)
     })
 }
 
