@@ -26,7 +26,6 @@ use crate::{
             CreateIcrcIndexArgs, CreateIcrcLedgerArgs, SetIndexCanisterArgs, SetNameArgs,
             SetSymbolArgs,
         },
-        candid::Candid,
         config::{Args, Config},
         ledger_suite::ledger::upgrade_args::UpgradeArgs,
         results::{
@@ -36,7 +35,10 @@ use crate::{
         stored_principal::StoredPrincipal,
         user_canister::UserCanister,
     },
+    user_canister::canisters_page,
 };
+
+const DEFAULT_PAGE_SIZE: u64 = 50;
 
 /// Initializes the canister state on installation.
 ///
@@ -315,39 +317,29 @@ async fn set_name(args: SetNameArgs) -> SetCanisterResult {
         .into()
 }
 
+/// Lists the canisters that the caller created.
+///
+/// # Access Control
+/// - Caller must not be anonymous.
 #[query(guard = "caller_is_not_anonymous")]
 fn list_user_canisters() -> Vec<UserCanister> {
     let stored_principal = StoredPrincipal(ic_cdk::caller());
     read_state(|s| s.user_canister.get(&stored_principal).unwrap_or_default().0)
 }
 
+/// Lists the canisters of every user, one page at a time.
+///
+/// # Arguments
+/// - `offset`: How many canisters to skip, none by default.
+/// - `limit`: How many canisters to return at most, [`DEFAULT_PAGE_SIZE`] by default.
 #[query]
 fn list_all_canisters_paginated(offset: Option<u64>, limit: Option<u64>) -> Vec<UserCanister> {
-    let offset = offset.unwrap_or(0);
-    let limit = limit.unwrap_or(50);
-
     read_state(|s| {
-        let mut out = Vec::new();
-        let mut skipped = 0u64;
-
-        for candid_vec in s.user_canister.values() {
-            let Candid(canisters) = candid_vec;
-
-            for canister in canisters {
-                if skipped < offset {
-                    skipped += 1;
-                    continue;
-                }
-
-                if out.len() as u64 == limit {
-                    return out;
-                }
-
-                out.push(canister);
-            }
-        }
-
-        out
+        canisters_page(
+            &s.user_canister,
+            offset.unwrap_or(0),
+            limit.unwrap_or(DEFAULT_PAGE_SIZE),
+        )
     })
 }
 
