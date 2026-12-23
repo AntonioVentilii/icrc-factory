@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-cd "$(dirname "$(realpath "$0")")/.." || exit
+set -euo pipefail
+cd "$(dirname "$(realpath "$0")")/.."
 
 print_help() {
   cat <<-EOF
