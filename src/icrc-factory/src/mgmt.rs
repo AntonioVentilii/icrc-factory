@@ -1,10 +1,7 @@
 use candid::Principal;
-use ic_cdk::api::management_canister::{
-    main::{
-        create_canister, install_code, CanisterIdRecord, CanisterInstallMode, CanisterSettings,
-        CreateCanisterArgument, InstallCodeArgument,
-    },
-    provisional::CanisterId,
+use ic_cdk::api::management_canister::main::{
+    create_canister, install_code, CanisterIdRecord, CanisterInstallMode, CanisterSettings,
+    CreateCanisterArgument, InstallCodeArgument,
 };
 
 pub async fn create_canister_with_ic_mgmt(
@@ -23,29 +20,38 @@ pub async fn install_wasm(
     wasm_module: Vec<u8>,
     arg: Vec<u8>,
 ) -> Result<(), String> {
-    let args = InstallCodeArgument {
-        mode: CanisterInstallMode::Install,
-        canister_id,
-        wasm_module,
-        arg,
-    };
-    install_code(args)
+    run_install_code(CanisterInstallMode::Install, canister_id, wasm_module, arg)
         .await
-        .map_err(|(code, msg)| format!("Failed to install code: {code:?} - {msg}"))
+        .map_err(|e| format!("Failed to install code: {e}"))
 }
 
 pub async fn upgrade_wasm(
-    canister_id: CanisterId,
+    canister_id: Principal,
     wasm_module: Vec<u8>,
     arg: Vec<u8>,
 ) -> Result<(), String> {
-    let args = InstallCodeArgument {
-        mode: CanisterInstallMode::Upgrade(None),
+    run_install_code(
+        CanisterInstallMode::Upgrade(None),
         canister_id,
         wasm_module,
         arg,
-    };
-    install_code(args)
-        .await
-        .map_err(|(code, msg)| format!("Failed to upgrade code: {code:?} - {msg}"))
+    )
+    .await
+    .map_err(|e| format!("Failed to upgrade code: {e}"))
+}
+
+async fn run_install_code(
+    mode: CanisterInstallMode,
+    canister_id: Principal,
+    wasm_module: Vec<u8>,
+    arg: Vec<u8>,
+) -> Result<(), String> {
+    install_code(InstallCodeArgument {
+        mode,
+        canister_id,
+        wasm_module,
+        arg,
+    })
+    .await
+    .map_err(|(code, msg)| format!("{code:?} - {msg}"))
 }
