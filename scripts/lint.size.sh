@@ -20,7 +20,7 @@ MAX_LINES=300
 
 baseline() {
   case "$1" in
-  src/icrc-factory/src/lib.rs) echo 346 ;;
+  src/icrc-factory/src/lib.rs) echo 340 ;;
   *) echo "$MAX_LINES" ;;
   esac
 }

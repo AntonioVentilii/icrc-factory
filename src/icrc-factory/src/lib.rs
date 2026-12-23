@@ -75,13 +75,7 @@ pub fn init(args: Args) {
 pub fn post_upgrade(arg: Option<Args>) {
     match arg {
         Some(Args::Init(arg)) => set_config(arg),
-        _ => {
-            read_state(|s| {
-                let _ = s.config.get().as_ref().expect(
-                    "config is not initialized: reinstall the canister instead of upgrading",
-                );
-            });
-        }
+        _ => read_config(|_| ()),
     }
 }
 
