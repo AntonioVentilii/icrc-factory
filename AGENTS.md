@@ -47,7 +47,7 @@ number and name. What it says about this repository in particular:
 
 The pinned tool versions are in [`rust-toolchain.toml`](rust-toolchain.toml) (stable 1.90.0, wasm
 target) and [`dev-tools.json`](dev-tools.json) (nightly rustfmt, shfmt, yq, zizmor, ...), installed
-by `scripts/setup <tool>` on Linux. shellcheck has no pinned version: CI uses the one of its runner.
+by `scripts/setup <tool>` on Linux (`cargo-binstall` first, because it installs most of the others). shellcheck has no pinned version: CI uses the one of its runner.
 
 ## Layout
 

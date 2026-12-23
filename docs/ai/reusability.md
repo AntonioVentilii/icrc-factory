@@ -27,20 +27,20 @@ could use, in the same pull request.
 
 ## Types (`src/icrc-factory/src/types/`)
 
-| Type                                                                                                  | Path                                 | Use                                             |
-| ----------------------------------------------------------------------------------------------------- | ------------------------------------ | ----------------------------------------------- |
-| `Candid<T>`                                                                                           | `candid.rs`                          | Stores any Candid type in stable structures.    |
-| `StoredPrincipal`                                                                                     | `stored_principal.rs`                | A principal as a stable map key.                |
-| `ConfigCell`, `IcrcLedgerWasmCell`, `IcrcIndexWasmCell`, `UserCanisterMap`, `VMem`                    | `memory.rs`                          | Stable structure aliases.                       |
-| `Args`, `InitArgs`, `Config`                                                                          | `config.rs`                          | Install and upgrade argument, stored config.    |
-| `UserCanister`, `UserCanisterKind`                                                                    | `user_canister.rs`                   | A canister created for a caller.                |
-| `CreateIcrcLedgerArgs`, `CreateIcrcIndexArgs`, `SetIndexCanisterArgs`, `SetSymbolArgs`, `SetNameArgs` | `args/create_canister.rs`            | Endpoint arguments.                             |
-| `CreateCanisterError`, `CreateCanisterResult`, `SetCanisterResult`                                    | `results/create_canister.rs`         | Endpoint results and their error.               |
-| `SetWasmResult`                                                                                       | `results/set_wasm.rs`                | Result of storing a wasm (its size in bytes).   |
-| `ledger_suite::ledger::{init_args, upgrade_args}`                                                     | `ledger_suite/ledger/`               | ICRC-1 ledger init and upgrade arguments.       |
-| `ledger_suite::index::{init_args, upgrade_args}`                                                      | `ledger_suite/index/`                | Index-ng init and upgrade arguments.            |
-| `FeatureFlags`                                                                                        | `ledger_suite/common.rs`             | Ledger feature flags (`icrc2`).                 |
-| `LedgerArgs`, `IndexArgs`                                                                             | `ledger_suite/{ledger,index}/mod.rs` | The variants the ledger suite canisters accept. |
+| Type                                                                                                  | Path                                 | Use                                                  |
+| ----------------------------------------------------------------------------------------------------- | ------------------------------------ | ---------------------------------------------------- |
+| `Candid<T>`                                                                                           | `candid.rs`                          | Stores any Candid type in stable structures.         |
+| `StoredPrincipal`                                                                                     | `stored_principal.rs`                | A principal as a stable map key.                     |
+| `ConfigCell`, `IcrcLedgerWasmCell`, `IcrcIndexWasmCell`, `UserCanisterMap`, `VMem`                    | `memory.rs`                          | Stable structure aliases.                            |
+| `Args`, `InitArgs`, `Config`                                                                          | `config.rs`                          | Install and upgrade argument, stored config.         |
+| `UserCanister`, `UserCanisterKind`                                                                    | `user_canister.rs`                   | A canister created for a caller.                     |
+| `CreateIcrcLedgerArgs`, `CreateIcrcIndexArgs`, `SetIndexCanisterArgs`, `SetSymbolArgs`, `SetNameArgs` | `args/create_canister.rs`            | Endpoint arguments.                                  |
+| `CreateCanisterError`, `CreateCanisterResult`, `SetCanisterResult`                                    | `results/create_canister.rs`         | Endpoint results and their error.                    |
+| `SetWasmResult`                                                                                       | `results/set_wasm.rs`                | Result of storing a wasm (its size in bytes).        |
+| `ledger_suite::ledger::{init_args, upgrade_args}`                                                     | `ledger_suite/ledger/`               | ICRC-1 ledger init and upgrade arguments.            |
+| `ledger_suite::index::{init_args, upgrade_args}`                                                      | `ledger_suite/index/`                | Index-ng init and upgrade arguments.                 |
+| `FeatureFlags`                                                                                        | `ledger_suite/common.rs`             | Ledger feature flags (`icrc2`).                      |
+| `LedgerArgs`, `IndexArgs`                                                                             | `ledger_suite/{ledger,index}/mod.rs` | The arguments the factory sends to the ledger suite. |
 
 External types come from their crates: `Account` from `icrc_ledger_types`, `PaymentType` and
 `PaymentError` from `ic_papi_api`, management canister types from `ic_cdk`.
