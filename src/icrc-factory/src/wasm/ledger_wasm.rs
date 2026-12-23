@@ -14,8 +14,8 @@ pub fn set_ledger_wasm(wasm: Vec<u8>) {
 }
 
 pub async fn set_ledger_wasm_from_url(url: String) -> Result<usize, String> {
-    let response = fetch_wasm_from_url(url).await?;
-    let len = response.body.len();
-    set_ledger_wasm(response.body);
+    let wasm = fetch_wasm_from_url(url).await?;
+    let len = wasm.len();
+    set_ledger_wasm(wasm);
     Ok(len)
 }
