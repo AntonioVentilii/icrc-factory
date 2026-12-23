@@ -12,6 +12,10 @@ use super::{
 
 const BACKEND_WASM: &str = "../../target/wasm32-unknown-unknown/release/icrc_factory.wasm";
 
+fn read_backend_wasm(path: &str) -> Vec<u8> {
+    read(path).unwrap_or_else(|_| panic!("Could not find the backend wasm: {path}"))
+}
+
 fn default_init_args() -> InitArgs {
     InitArgs {
         cycles_ledger: Some(cycles_ledger_canister_id()),
@@ -20,7 +24,6 @@ fn default_init_args() -> InitArgs {
 
 #[derive(Debug)]
 pub struct BackendBuilder {
-    canister_id: Option<Principal>,
     wasm_path: String,
     arg: Vec<u8>,
     controllers: Vec<Principal>,
@@ -52,7 +55,6 @@ impl BackendBuilder {
 impl Default for BackendBuilder {
     fn default() -> Self {
         Self {
-            canister_id: None,
             wasm_path: Self::default_wasm_path(),
             arg: Self::default_arg(),
             controllers: vec![controller()],
@@ -80,44 +82,17 @@ impl BackendBuilder {
         self
     }
 
-    fn wasm_bytes(&self) -> Vec<u8> {
-        read(&self.wasm_path)
-            .unwrap_or_else(|_| panic!("Could not find the backend wasm: {}", self.wasm_path))
-    }
-
-    fn canister_id(&mut self, pic: &PocketIc) -> Principal {
-        if let Some(canister_id) = self.canister_id {
-            canister_id
-        } else {
-            let canister_id = create_canister(pic);
-            self.canister_id = Some(canister_id);
-            canister_id
-        }
-    }
-
-    fn add_cycles(&mut self, pic: &PocketIc) {
-        let canister_id = self.canister_id(pic);
+    pub fn deploy_to(&self, pic: &PocketIc) -> Principal {
+        let canister_id = create_canister(pic);
         pic.add_cycles(canister_id, Self::DEFAULT_CYCLES);
-    }
-
-    fn install_backend(&mut self, pic: &PocketIc) {
-        let wasm_bytes = self.wasm_bytes();
-        let canister_id = self.canister_id(pic);
-        let arg = self.arg.clone();
-        pic.install_canister(canister_id, wasm_bytes, arg, None);
-    }
-
-    fn set_controllers(&mut self, pic: &PocketIc) {
-        let canister_id = self.canister_id(pic);
+        pic.install_canister(
+            canister_id,
+            read_backend_wasm(&self.wasm_path),
+            self.arg.clone(),
+            None,
+        );
         pic.set_controllers(canister_id, None, self.controllers.clone())
             .expect("Test setup error: Failed to set controllers");
-    }
-
-    pub fn deploy_to(&mut self, pic: &PocketIc) -> Principal {
-        let canister_id = self.canister_id(pic);
-        self.add_cycles(pic);
-        self.install_backend(pic);
-        self.set_controllers(pic);
         canister_id
     }
 
@@ -132,7 +107,7 @@ impl BackendBuilder {
         pic
     }
 
-    pub fn deploy(&mut self) -> PicCanister {
+    pub fn deploy(&self) -> PicCanister {
         let pic = self.start_pic();
         let canister_id = self.deploy_to(&pic);
         PicCanister {
@@ -177,8 +152,7 @@ impl PicCanister {
     }
 
     pub fn upgrade_with_wasm(&self, wasm_path: &str, arg: Vec<u8>) -> Result<(), String> {
-        let wasm_bytes = read(wasm_path)
-            .unwrap_or_else(|_| panic!("Could not find the backend wasm: {wasm_path}"));
+        let wasm_bytes = read_backend_wasm(wasm_path);
 
         self.pic.advance_time(Duration::from_secs(100_000));
         self.pic.tick();
