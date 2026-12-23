@@ -21,7 +21,7 @@ $n{$ARGV} += () = /\x{2014}|\s\x{2013}\s/g;
 END { print "$_:$n{$_}\n" for grep { $n{$_} } keys %n }
 PERL
 
-found="$(git ls-files -z | xargs -0 perl -CSD -ne "$COUNT_DASHES")"
+found="$(git ls-files -z | xargs -0 perl -0777 -CSD -ne "$COUNT_DASHES")"
 if [[ -n "$found" ]]; then
   echo "ERROR: em dashes or spaced en dashes, as file:count:"
   echo "$found"
