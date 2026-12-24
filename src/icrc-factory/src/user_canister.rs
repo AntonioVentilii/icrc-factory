@@ -43,7 +43,9 @@ pub fn owns_ledger(
         .get(stored_principal)
         .unwrap_or_default()
         .iter()
-        .any(|c| c.canister_id == ledger_id && c.kind == UserCanisterKind::IcrcLedger)
+        .any(|c| {
+            c.canister_id == ledger_id && c.kind == UserCanisterKind::IcrcLedger && c.installed
+        })
 }
 
 #[cfg(test)]
@@ -56,17 +58,19 @@ mod tests {
     use super::*;
 
     #[test]
-    fn owns_only_the_ledgers_in_its_own_list() {
+    fn owns_only_the_installed_ledgers_in_its_own_list() {
         let memory = MemoryManager::init(DefaultMemoryImpl::default());
         let mut user_canister = UserCanisterMap::init(memory.get(MemoryId::new(0)));
         let owner = StoredPrincipal(Principal::from_slice(&[1]));
         let other = StoredPrincipal(Principal::from_slice(&[2]));
         let ledger_id = Principal::from_slice(&[3]);
         let index_id = Principal::from_slice(&[4]);
+        let uninstalled_id = Principal::from_slice(&[5]);
 
-        for (canister_id, kind) in [
-            (ledger_id, UserCanisterKind::IcrcLedger),
-            (index_id, UserCanisterKind::IcrcIndex),
+        for (canister_id, kind, installed) in [
+            (ledger_id, UserCanisterKind::IcrcLedger, true),
+            (index_id, UserCanisterKind::IcrcIndex, true),
+            (uninstalled_id, UserCanisterKind::IcrcLedger, false),
         ] {
             upsert_user_canister(
                 owner,
@@ -74,13 +78,14 @@ mod tests {
                 UserCanister {
                     canister_id,
                     kind,
-                    installed: true,
+                    installed,
                 },
             );
         }
 
         assert!(owns_ledger(&owner, &user_canister, ledger_id));
         assert!(!owns_ledger(&owner, &user_canister, index_id));
+        assert!(!owns_ledger(&owner, &user_canister, uninstalled_id));
         assert!(!owns_ledger(&other, &user_canister, ledger_id));
     }
 }
